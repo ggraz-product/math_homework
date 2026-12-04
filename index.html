@@ -87,6 +87,10 @@ th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-spac
 .menu{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px}
 .menu .link[aria-current=page]{background:#eaeffe}
 #login-form input{margin-bottom:13px;width:100%;border:1px solid #aeb8c7;border-radius:14px;padding:10px}
+#login-form #email{margin-bottom:0}
+#login-form #email[aria-invalid=true]{border-color:var(--error);background:#fff8f8}
+#login-form #email[aria-invalid=true]:focus-visible{outline-color:var(--error)}
+.email-field{margin-bottom:13px}
 #login-form .primary{margin:0 0 10px}
 .guest-offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .guest-offer .secondary{width:100%;margin-bottom:8px}
@@ -119,9 +123,12 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <article class="surface"><div class="inner">
 <h1 id="account-title">Вход в тренажёр</h1>
 <p id="account-intro">Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.</p>
-<form id="login-form" hidden>
+<form id="login-form" novalidate hidden>
+<div class="email-field">
 <label for="email">Почта</label>
-<input id="email" type="email" autocomplete="username" maxlength="254" required>
+<input id="email" type="email" autocomplete="username" maxlength="254" aria-describedby="email-error" required>
+<p id="email-error" class="error" aria-live="polite"></p>
+</div>
 <label for="password">Пароль</label>
 <input id="password" type="password" autocomplete="current-password" maxlength="128" required>
 <button class="primary" id="login-button" type="submit">Войти</button>
@@ -817,15 +824,36 @@ async function startCloud() {
   }
 }
 $('auth-retry').onclick = () => { void startCloud(); };
+const emailInput = $('email');
+function validateEmail(showEmpty) {
+  const value = emailInput.value.trim();
+  const [name,domain] = value.split('@');
+  let message = '';
+  if (!value && showEmpty) {
+    message = 'Введи адрес электронной почты.';
+  } else if (value && (emailInput.validity.typeMismatch || value.length > 254 || !domain?.includes('.') ||
+    name.length > 64 || name.startsWith('.') || name.endsWith('.') || name.includes('..'))) {
+    message = 'Введи адрес в формате name@example.com.';
+  }
+  emailInput.setAttribute('aria-invalid',Boolean(message));
+  if ($('email-error').textContent !== message) $('email-error').textContent = message;
+  return Boolean(value) && !message;
+}
+emailInput.onblur = () => validateEmail(false);
+emailInput.oninput = () => {
+  if (emailInput.getAttribute('aria-invalid') === 'true') validateEmail(true);
+};
 $('login-form').onsubmit = async input => {
   input.preventDefault();
-  if (authBusy || !cloudClient) return;
+  if (authBusy) return;
+  if (!validateEmail(true)) { emailInput.focus(); return; }
+  if (!cloudClient || !$('password').reportValidity()) return;
   authBusy = true;
   $('auth-mode').disabled = true;
   $('guest-start').disabled = true;
   buttonBusy('login-button',true,registering ? 'Создаём аккаунт…' : 'Входим…');
   $('account-status').textContent = '';
-  const email = $('email').value.trim();
+  const email = emailInput.value.trim();
   const password = $('password').value;
   $('password').value = '';
   try {
