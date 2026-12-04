@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр по математике</title>
+<style>
+:root{color-scheme:light;--ink:#1b202a;--muted:#5a6472;--line:#e4e8f0;--panel:#f5f7fa;--blue:#2447e8;--ok:#1e7a46;--error:#b33730}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f6fb;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{border-bottom:1px solid var(--line);background:#fff}
+.bar{max-width:1040px;margin:auto;padding:12px 24px;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:11px;background:var(--blue);color:white;font-weight:650;font-size:23px}
+main{width:min(100% - 32px,620px);margin:38px auto 28px}
+.surface{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.inner{padding:30px}
+#stripe{height:4px;background:var(--topic)}
+h1{font-size:clamp(28px,6vw,41px);letter-spacing:-.04em;line-height:1.08;margin:0 0 20px}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 12px}
+.mentor{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+.avatar{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:50%;background:#eaeffe;font-size:24px}
+.bubble{margin:0;background:var(--panel);border-radius:6px 15px 15px;padding:10px 13px}
+.bubble.ok{color:var(--ok);background:#eaf4ee}.bubble.err{color:var(--error);background:#fbebe9}
+.group{margin:0 0 19px;padding:0;border:0;min-width:0}
+.group legend{font-weight:680;margin:0 0 8px;padding:0}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.topic{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 40px 12px 12px;min-height:77px;color:var(--ink)}
+.topic:last-child{grid-column:span 2}
+.topic strong,.topic small{display:block;overflow-wrap:anywhere}
+.topic strong{font-size:16px}.topic small{font-size:14px;color:var(--muted);margin-top:3px}
+.topic[aria-pressed=true]{border-color:var(--blue);background:#f7f9ff}
+.dot{position:absolute;right:11px;top:13px;width:22px;height:22px;border-radius:12px;background:var(--topic);color:white;display:grid;place-items:center;font-size:14px;opacity:.46}
+.topic[aria-pressed=true] .dot{opacity:1}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel);padding:4px;border-radius:14px}
+.levels button{border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);font-size:14px;padding:3px}
+.levels button[aria-pressed=true]{border-color:#dbe1ec;background:white;font-weight:700}
+.levels button:disabled{color:#697383}
+.primary,.secondary,.link{border-radius:14px;padding:9px 14px;font-weight:650}
+.primary{background:var(--blue);color:white;border:1px solid transparent;width:100%;min-height:50px}
+.primary:disabled{background:#d6dce8;color:#475266}.primary[aria-busy=true]{background:#3857d4;color:white}
+.secondary{background:white;border:1px solid var(--line);color:var(--ink)}
+.link{background:transparent;color:var(--blue);border:1px solid transparent}
+.link:disabled{color:var(--muted)}
+.back{display:block;margin:8px auto 0}
+.hint,.status{font-size:14px;color:var(--muted)}
+.hint{text-align:center;margin:8px 0 0}
+.tag{display:inline-block;background:var(--topic);color:white;border-radius:20px;padding:4px 11px;font-size:14px}
+.context{margin-bottom:13px}
+.question{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;margin:0 0 20px;font-size:clamp(17px,3vw,23px);line-height:1.5}
+label{display:block;font-weight:640;margin:0 0 7px}
+#answer,.response,.access input{width:100%;border:1px solid #aeb8c7;border-radius:16px;padding:10px;color:var(--ink);background:white}
+#answer,.response{text-align:center;font-size:32px;font-variant-numeric:tabular-nums;font-weight:620;min-height:57px;overflow-wrap:anywhere}
+.response{white-space:pre-wrap;margin:0 0 15px}
+#answer::placeholder{font-size:17px;font-weight:450;color:#697383}
+#answer[aria-invalid=true]{border-color:var(--error);background:#fff8f8}
+.error{color:var(--error);margin:6px 0 0}
+.error:empty{margin:0}
+form .primary{margin-top:15px}
+.verdict{font-weight:750;font-size:22px;margin-bottom:12px}.verdict.ok{color:var(--ok)}.verdict.err{color:var(--error)}
+.explain{white-space:pre-wrap;overflow-wrap:anywhere}
+.save{margin:20px 0 13px}
+.save p{margin:0 0 4px}
+.sm{font-size:14px;color:var(--muted)}
+.spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid #ffffff70;border-right-color:white;border-radius:50%;vertical-align:-2px;animation:rotate .7s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+#metrics{width:min(100% - 32px,980px)}
+.metrics-toolbar,.access{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.metrics-toolbar .sm{margin:0 0 10px}
+.access div{flex:1 1 200px}
+.access input{min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:13px}
+.kpi strong{display:block;font-size:26px;margin:1px 0 4px}
+.kpi small{display:block;color:var(--muted);font-size:14px}
+.table-region{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.raw{margin-top:19px}
+summary{cursor:pointer;color:var(--blue);font-weight:650;padding:9px 0}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
+.demo{border:1px solid var(--line);padding:10px;margin-top:12px;border-radius:14px;text-align:left}
+.demo input{width:17px;height:17px;vertical-align:-3px}
+.demo label{font-weight:450;margin:0}
+@media(max-width:495px){.bar{padding:8px 16px}.inner{padding:19px 15px}main{margin-top:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){.topics{grid-template-columns:1fr}.topic:last-child{grid-column:auto}.levels button{font-size:13px}.bar .brand{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+<div class="brand"><span class="mark" aria-hidden="true">∑</span> Тренажёр по математике</div>
+<button class="link" id="nav" type="button">Метрики</button>
+</div></header>
+<main id="training">
+<article class="surface">
+<div id="stripe" hidden></div>
+<div class="inner">
+<section id="choose" aria-labelledby="choose-title">
+<h1 id="choose-title">Практика по математике</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble">Привет! Выбери тему и уровень — начнём.</p></div>
+<fieldset class="group"><legend>Тема</legend><div class="topics" id="topics"></div></fieldset>
+<fieldset class="group" id="level-group" disabled><legend>Уровень</legend><div class="levels" id="levels"></div></fieldset>
+<button class="primary" id="start" type="button" disabled>Начать</button>
+<p class="hint" id="helper" aria-live="polite">Выбери тему, чтобы продолжить</p>
+<p class="error" id="issue-error" role="status"></p>
+</section>
+<section id="exercise" aria-labelledby="exercise-title" hidden>
+<h1 id="exercise-title">Задача</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble">Внимательно прочитай задачу.</p></div>
+<div class="context"><span class="tag" id="exercise-tag"></span></div>
+<p class="question" id="exercise-text"></p>
+<form id="answer-form" novalidate>
+<label for="answer">Ответ</label>
+<input id="answer" placeholder="Введите ответ" inputmode="decimal" autocomplete="off" maxlength="80" aria-describedby="answer-error">
+<p id="answer-error" class="error" aria-live="polite"></p>
+<button class="primary" id="check" type="submit">Проверить</button>
+</form>
+<button class="link back" type="button" id="exercise-back">Вернуться к выбору</button>
+</section>
+<section id="result" aria-labelledby="result-title" hidden>
+<h1 id="result-title" tabindex="-1">Результат</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble" id="reaction"></p></div>
+<div class="context"><span class="tag" id="result-tag"></span></div>
+<p class="question" id="result-text"></p>
+<p><strong>Ваш ответ</strong></p><p class="response" id="given"></p>
+<p class="verdict" id="verdict"></p>
+<h2>Разбор</h2><p class="explain" id="explanation"></p>
+<div class="save" id="save-status" role="status"></div>
+<button class="primary" id="retry" type="button" hidden>Попробуйте ещё раз</button>
+<button class="primary" id="result-back" type="button">Вернуться к выбору</button>
+</section>
+</div>
+</article>
+<details class="demo" id="demo-tools" hidden><summary>Проверка сохранения</summary>
+<label><input type="checkbox" id="fail-once"> Имитировать сбой при следующей записи ответа</label>
+</details>
+</main>
+<main id="metrics" hidden>
+<article class="surface"><div class="inner">
+<h1 id="metrics-title" tabindex="-1">Метрики тренажёра</h1>
+<form class="access" id="access" hidden>
+<div><label for="key">Код доступа к метрикам</label><input id="key" type="password" maxlength="160" autocomplete="off" required></div>
+<button class="secondary" type="submit">Открыть панель</button>
+</form>
+<div class="metrics-toolbar" id="metric-controls" hidden>
+<button class="secondary" id="refresh" type="button">Обновить</button>
+<span class="sm" id="metrics-source"></span>
+</div>
+<p id="metrics-info" class="sm" role="status"></p>
+<div class="kpis" id="kpis"></div>
+<details class="raw" id="raw" hidden><summary>Исходные записи</summary>
+<div class="table-region" tabindex="0" role="region" aria-label="Исходные записи"><table>
+<thead><tr><th>Время (UTC)</th><th>ID события</th><th>Задача</th><th>Событие</th><th>Ответ</th><th>Результат</th><th>Сессия</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</details>
+</div></article>
+</main>
+<footer id="mode"></footer>
+<script id="fixture" type="application/json">{"tasks":[{"id":"TR-01","topic":"тригонометрия","level":"простая","text":"Найдите sin 30°. Введите десятичное число.","answer":0.5,"explanation":"1. В прямоугольном треугольнике катет напротив 30° равен половине гипотенузы.\n2. По определению синуса делим этот катет на гипотенузу и получаем 0,5.","educational":true},{"id":"TR-02","topic":"тригонометрия","level":"простая","text":"Найдите cos 60°. Введите десятичное число.","answer":0.5,"explanation":"1. Для дополнительных углов cos 60° = sin 30°.\n2. Подставляем sin 30° = 1/2 и получаем 0,5.","educational":true},{"id":"TR-03","topic":"тригонометрия","level":"средняя","text":"Вычислите 2·sin(30°)·cos(30°). Округлите ответ до сотых.","answer":0.87,"explanation":"1. По формуле двойного угла 2·sin 30°·cos 30° = sin 60°.\n2. Точное значение sin 60° = √3/2 = 0,8660…\n3. Округляем до сотых и получаем 0,87.","educational":true},{"id":"TR-04","topic":"тригонометрия","level":"средняя","text":"Известно, что cos α = 0,8. Найдите sin² α.","answer":0.36,"explanation":"1. Из тождества sin² α + cos² α = 1 выражаем sin² α.\n2. Получаем 1 − 0,8² = 1 − 0,64 = 0,36.","educational":true},{"id":"TR-05","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения sin(2x) = 1/2 на промежутке 0° ≤ x \u003c 360°?","answer":4.0,"explanation":"1. Подставим t = 2x. Тогда 0° ≤ t \u003c 720°.\n2. В первом периоде sin t = 1/2 при t = 30° и 150°, во втором — при 390° и 510°.\n3. Каждому значению t соответствует одно x, поэтому решений 4.","educational":true},{"id":"TR-06","topic":"тригонометрия","level":"сложная","text":"Угол α острый, tg α = 2. Найдите cos(2α).","answer":-0.6,"explanation":"1. Делим числитель и знаменатель выражения (cos² α − sin² α)/(cos² α + sin² α) на cos² α.\n2. Получаем cos(2α) = (1 − tg² α)/(1 + tg² α).\n3. Подставляем 2 и получаем −3/5 = −0,6.","educational":true},{"id":"LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 32.","answer":5.0,"explanation":"1. Логарифм равен показателю, в который надо возвести 2, чтобы получить 32.\n2. Поскольку 2⁵ = 32, ответ 5.","educational":true},{"id":"LG-02","topic":"логарифмы","level":"простая","text":"Вычислите log₃(1/27).","answer":-3.0,"explanation":"1. Записываем 27 как 3³.\n2. Тогда 1/27 = 3⁻³, поэтому логарифм равен −3.","educational":true},{"id":"LG-03","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₂(x − 1) = 3.","answer":9.0,"explanation":"1. Для логарифма необходимо x − 1 > 0, то есть x > 1.\n2. Переходим к степени и получаем x − 1 = 2³ = 8.\n3. Отсюда x = 9, что удовлетворяет условию x > 1.","educational":true},{"id":"LG-04","topic":"логарифмы","level":"средняя","text":"Вычислите log₅ 125 − log₅ 25 + log₅ 5.","answer":2.0,"explanation":"1. Представляем аргументы как степени 5: 125 = 5³, 25 = 5², 5 = 5¹.\n2. После подстановки получаем 3 − 2 + 1 = 2.","educational":true},{"id":"LG-05","topic":"логарифмы","level":"сложная","text":"Решите уравнение log₂(x − 1) + log₂(x − 3) = 3.","answer":5.0,"explanation":"1. Оба аргумента должны быть положительными, поэтому x > 3.\n2. Объединяем логарифмы и получаем (x − 1)(x − 3) = 8.\n3. Раскрываем скобки и раскладываем x² − 4x − 5 = (x − 5)(x + 1).\n4. Из корней 5 и −1 условию x > 3 удовлетворяет 5.","educational":true},{"id":"LG-06","topic":"логарифмы","level":"сложная","text":"Найдите сумму всех действительных решений уравнения (log₂ x)² − 5·log₂ x + 6 = 0.","answer":12.0,"explanation":"1. Область допустимых значений: x > 0. Вводим t = log₂ x.\n2. Уравнение (t − 2)(t − 3) = 0 даёт t = 2 и t = 3.\n3. Возвращаемся к x и получаем 2² = 4, 2³ = 8. Оба корня положительны, их сумма 12.","educational":true},{"id":"TX-01","topic":"текстовые задачи","level":"простая","text":"Тетрадь стоила 240 рублей. Цену снизили на 15%. Сколько рублей стоит тетрадь после скидки?","answer":204.0,"explanation":"1. Скидка составляет 240 · 0,15 = 36 рублей.\n2. Вычитаем скидку: 240 − 36 = 204 рубля.","educational":true},{"id":"TX-02","topic":"текстовые задачи","level":"простая","text":"Велосипедист ехал 2,5 часа со скоростью 16 км/ч. Сколько километров он проехал?","answer":40.0,"explanation":"1. При постоянной скорости расстояние равно произведению скорости и времени.\n2. Умножаем 16 на 2,5 и получаем 40 км.","educational":true},{"id":"TX-03","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста одновременно выехали навстречу друг другу из пунктов в 72 км друг от друга. Их скорости 14 и 10 км/ч. Через сколько часов они встретятся?","answer":3.0,"explanation":"1. За каждый час расстояние между ними уменьшается на 14 + 10 = 24 км.\n2. Делим исходное расстояние на скорость сближения: 72 / 24 = 3 часа.","educational":true},{"id":"TX-04","topic":"текстовые задачи","level":"средняя","text":"Цену товара повысили на 20%. Затем новую цену снизили на 20%, и получилось 960 рублей. Найдите исходную цену в рублях.","answer":1000.0,"explanation":"1. Повышение умножает исходную цену на 1,2, снижение новой цены — на 0,8.\n2. Общий множитель равен 1,2 · 0,8 = 0,96.\n3. Исходная цена равна 960 / 0,96 = 1000 рублей.","educational":true},{"id":"TX-05","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 6 часов. Первый насос в одиночку наполняет бак за 10 часов. За сколько часов наполнит бак второй насос при постоянной производительности?","answer":15.0,"explanation":"1. Вместе насосы наполняют 1/6 бака в час, первый — 1/10.\n2. На второй приходится 1/6 − 1/10 = 1/15 бака в час.\n3. Для целого бака второму насосу нужно 15 часов.","educational":true},{"id":"TX-06","topic":"текстовые задачи","level":"сложная","text":"Смешали 10%-й и 35%-й растворы соли и получили 20 кг 25%-го раствора. Сколько килограммов 35%-го раствора использовали?","answer":12.0,"explanation":"1. Пусть x — масса 35%-го раствора. Тогда масса 10%-го раствора равна 20 − x.\n2. Соль сохраняется при смешивании: 0,35x + 0,10(20 − x) = 0,25 · 20.\n3. Отсюда 0,25x + 2 = 5, поэтому x = 12 кг. Проверка: 4,2 + 0,8 = 5 кг соли.","educational":true}]}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const remote = document.body.dataset.online === 'true';
+const fixture = remote ? null : JSON.parse($('fixture').textContent);
+const topics = [
+  ['тригонометрия', 'Тригонометрия', 'синусы, косинусы, углы', '#3b55c9'],
+  ['логарифмы', 'Логарифмы', 'свойства и уравнения', '#0b5f63'],
+  ['текстовые задачи', 'Текстовые задачи', 'движение, работа, проценты', '#9e4708'],
+];
+const levels = ['простая', 'средняя', 'сложная'];
+const types = {issue:'выдана задача', answer:'отправлен ответ', invalid:'ошибка ввода', fail:'сбой сохранения'};
+const prefix = 'math-trainer-v1/';
+const eventPrefix = prefix + 'event/';
+const pendingPrefix = prefix + 'diagnostic/';
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function uid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2,'0')).join('');
+}
+function numeric(raw) {
+  const clean = raw.trim().replace(/^−/, '-');
+  if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(clean)) return null;
+  const value = Number(clean.replace(',', '.'));
+  return Number.isFinite(value) ? value : null;
+}
+function event(id, session, task, type, raw = '', verdict = '') {
+  return [id,new Date().toISOString(),task.id,task.topic,raw,verdict,type,session];
+}
+function storedRows(namespace) {
+  return Object.keys(localStorage).filter(key => key.startsWith(namespace))
+    .map(key => JSON.parse(localStorage.getItem(key))).filter(Boolean);
+}
+function localWrite(row) {
+  const key = eventPrefix + row[0];
+  const existing = localStorage.getItem(key);
+  if (existing) return JSON.parse(existing);
+  localStorage.setItem(key, JSON.stringify(row));
+  return row;
+}
+function compareRows(a,b) { return String(b[1]).localeCompare(String(a[1])); }
+function summarize(rows) {
+  const entries = [...new Map(rows.filter(row => row[0] && !String(row[0]).startsWith('TEST-')).map(row => [row[0], row])).values()];
+  const issued = entries.filter(row => row[6] === types.issue);
+  const answers = entries.filter(row => row[6] === types.answer);
+  return {
+    issued:issued.length, answers:answers.length, correct:answers.filter(row => row[5] === 'верно').length,
+    sessions:issued.some(row => row[7]) ? new Set(issued.map(row => row[7]).filter(Boolean)).size : null,
+    invalid:entries.filter(row => row[6] === types.invalid).length,
+    failures:entries.filter(row => row[6] === types.fail).length,
+    total:entries.length, rows:entries.sort(compareRows).slice(0,200),
+  };
+}
+const demo = {
+  issue(payload) {
+    const {id,session,topic,level,previous} = payload;
+    const saved = localStorage.getItem(eventPrefix + id + ':issue');
+    const candidates = fixture.tasks.filter(task => task.topic === topic && task.level === level);
+    const task = saved ? fixture.tasks.find(item => item.id === JSON.parse(saved)[2]) :
+      candidates.find(item => item.id !== previous) || candidates[0];
+    if (!task) throw Error('Нет задач для этого уровня');
+    localWrite(event(id + ':issue', session, task, types.issue));
+    return {id:task.id,topic:task.topic,level:task.level,text:task.text,ticket:{id, session, task:task.id}};
+  },
+  grade({task, raw, requestId}) {
+    const source = fixture.tasks.find(item => item.id === task.ticket.task);
+    const value = numeric(raw);
+    if (value === null) {
+      localWrite(event(requestId,task.ticket.session,source,types.invalid,raw));
+      return {valid:false};
+    }
+    const correct = value === source.answer;
+    return {valid:true,correct,explanation:source.explanation,proof:{raw,correct}};
+  },
+  save({task, result}) {
+    if ($('fail-once').checked) {
+      $('fail-once').checked = false;
+      throw Error('Имитация сбоя записи');
+    }
+    const row = localWrite(event(task.ticket.id + ':answer',task.ticket.session,task,types.answer,
+      result.proof.raw,result.proof.correct ? 'верно' : 'неверно'));
+    return {id:row[0],raw:row[4],correct:row[5] === 'верно'};
+  },
+  diagnose({task, result}) {
+    localWrite(event(task.ticket.id + ':failure',task.ticket.session,task,types.fail,
+      result.proof.raw,result.proof.correct ? 'верно' : 'неверно'));
+  },
+  metrics() { return summarize(storedRows(eventPrefix)); },
+};
+function call(method,payload) {
+  if (!remote) return Promise.resolve().then(() => demo[method](payload));
+  return new Promise((resolve,reject) => {
+    const timer = setTimeout(() => reject(Error('Google Sheets не ответили вовремя')), 20000);
+    google.script.run.withSuccessHandler(value => { clearTimeout(timer); resolve(value); })
+      .withFailureHandler(error => { clearTimeout(timer); reject(error); })[method](payload);
+  });
+}
+let topic = '', level = '', session = '', lastActivity = 0, selectionId = '', selectionSession = '', dashboardKey = '', metricRequest = 0;
+let task = null, result = null, raw = '', busy = false, previous = '';
+function sessionId() {
+  const now = Date.now();
+  if (!session || now - lastActivity >= 30 * 60 * 1000) session = uid();
+  lastActivity = now;
+  return session;
+}
+function renderSelection() {
+  for (const button of $('topics').children) {
+    const active = button.dataset.value === topic;
+    button.setAttribute('aria-pressed',active);
+    button.querySelector('.dot').textContent = active ? '✓' : '';
+  }
+  for (const button of $('levels').children) button.setAttribute('aria-pressed',button.dataset.value === level);
+  $('level-group').disabled = !topic || busy;
+  $('start').disabled = !topic || !level || busy;
+  $('helper').textContent = !topic ? 'Выбери тему, чтобы продолжить' : !level ? 'Выбери уровень' : 'Готов? Нажимай «Начать»';
+}
+function step(id) {
+  for (const name of ['choose','exercise','result']) $(name).hidden = name !== id;
+  $('stripe').hidden = id === 'choose';
+}
+function reset() {
+  topic = ''; level = ''; selectionId = ''; task = null; result = null; raw = '';
+  $('issue-error').textContent = '';
+  renderSelection();
+  step('choose');
+  $('topics').firstElementChild.focus();
+}
+for (const [value,title,description,color] of topics) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'topic'; button.dataset.value = value;
+  button.style.setProperty('--topic',color);
+  const heading = document.createElement('strong'); heading.textContent = title;
+  const detail = document.createElement('small'); detail.textContent = description;
+  const indicator = document.createElement('span'); indicator.className = 'dot'; indicator.setAttribute('aria-hidden','true');
+  button.append(heading,detail,indicator);
+  button.onclick = () => {
+    if (busy) return;
+    if (topic !== value) selectionId = '';
+    topic = value; $('issue-error').textContent = ''; renderSelection();
+  };
+  $('topics').append(button);
+}
+for (const value of levels) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.dataset.value = value; button.textContent = value[0].toUpperCase()+value.slice(1);
+  button.onclick = () => {
+    if (level !== value) selectionId = '';
+    level = value; $('issue-error').textContent = ''; renderSelection();
+  };
+  $('levels').append(button);
+}
+renderSelection();
+function buttonBusy(id,active,label) {
+  const button = $(id);
+  button.disabled = active; button.setAttribute('aria-busy',active);
+  const spinner = document.createElement('span');
+  spinner.className = 'spinner'; spinner.setAttribute('aria-hidden','true');
+  button.replaceChildren(...(active ? [spinner,label] : [label]));
+}
+function context(name) {
+  const style = topics.find(row => row[0] === task.topic);
+  $('training').style.setProperty('--topic',style[3]);
+  $(name+'-tag').textContent = style[1]+' · '+task.level;
+  $(name+'-text').textContent = task.text;
+}
+$('start').onclick = async () => {
+  if (busy || !topic || !level) return;
+  busy = true; renderSelection(); buttonBusy('start',true,'Загружаем задачу…');
+  $('issue-error').textContent = '';
+  try {
+    if (!selectionId) {
+      selectionId = uid();
+      selectionSession = sessionId();
+    }
+    task = await call('issue',{id:selectionId,session:selectionSession,topic,level,previous});
+    previous = task.id;
+    context('exercise'); $('answer').value = ''; inputError('');
+    step('exercise'); $('answer').focus();
+  } catch {
+    $('issue-error').textContent = 'Не удалось загрузить задачу. Попробуйте ещё раз.';
+  } finally { busy = false; buttonBusy('start',false,'Начать'); renderSelection(); }
+};
+function inputError(message, invalid = false) {
+  $('answer-error').textContent = message;
+  $('answer').setAttribute('aria-invalid',invalid);
+}
+$('answer').oninput = () => inputError('');
+$('exercise-back').onclick = reset;
+$('result-back').onclick = reset;
+$('answer-form').onsubmit = async input => {
+  input.preventDefault();
+  if (busy) return;
+  busy = true;
+  lastActivity = Date.now();
+  raw = $('answer').value;
+  const invalid = numeric(raw) === null;
+  buttonBusy('check',true,'Проверяем…');
+  $('exercise-back').disabled = true;
+  $('answer').readOnly = true;
+  if (invalid) inputError('⚠ Введите число',true);
+  else inputError('');
+  try {
+    const [graded] = await Promise.all([call('grade',{task,raw,requestId:uid()}),wait(150)]);
+    if (!graded.valid) { inputError('⚠ Введите число',true); $('answer').focus(); return; }
+    result = graded;
+    context('result'); paintVerdict(result.correct);
+    $('given').textContent = raw;
+    $('explanation').textContent = result.explanation;
+    step('result'); $('result-title').focus();
+    await saveResult();
+  } catch {
+    if (invalid) { inputError('⚠ Введите число',true); $('answer').focus(); }
+    else inputError('Не удалось проверить ответ. Проверьте соединение и попробуйте ещё раз.');
+  } finally {
+    busy = false; $('answer').readOnly = false;
+    $('exercise-back').disabled = false; buttonBusy('check',false,'Проверить');
+  }
+};
+function paintVerdict(correct) {
+  const tone = correct ? 'ok' : 'err';
+  $('reaction').className = 'bubble ' + tone;
+  $('reaction').textContent = correct ? 'Верно!' : 'Неверно.';
+  $('verdict').className = 'verdict ' + tone;
+  $('verdict').textContent = correct ? 'Верно! ✓' : 'Неверно.';
+}
+function status(text, note = '') {
+  const headline = document.createElement('p'); headline.textContent = text;
+  if (!note) headline.className = 'status';
+  $('save-status').replaceChildren(headline);
+  if (note) {
+    const detail = document.createElement('p'); detail.className = 'sm'; detail.textContent = note;
+    $('save-status').append(detail);
+  }
+}
+async function saveResult() {
+  status('Сохраняем прогресс…');
+  $('retry').hidden = true; $('result-back').disabled = true;
+  $('result-back').className = 'primary';
+  const payload = {task,result};
+  try {
+    const receipt = await call('save',payload);
+    $('given').textContent = receipt.raw; paintVerdict(receipt.correct);
+    status('✓ Прогресс сохранён');
+  } catch {
+    status('Не удалось сохранить. Попробуйте ещё раз', 'Ответ проверен, но запись пока не подтверждена.');
+    $('retry').hidden = false; $('result-back').className = 'link back';
+    let key;
+    try {
+      key = pendingPrefix + (typeof task.ticket === 'string' ? task.ticket.split('.')[1] : task.ticket.id);
+      localStorage.setItem(key, JSON.stringify(payload));
+    } catch { /* Continue with a direct diagnostic write if browser storage is unavailable. */ }
+    void sendDiagnostic(payload,key);
+  } finally { $('result-back').disabled = false; }
+}
+async function sendDiagnostic(payload,key) {
+  try {
+    await call('diagnose',payload);
+    if (key) localStorage.removeItem(key);
+  } catch { /* Retry retained diagnostics when the app is opened or reconnects. */ }
+}
+function flushDiagnostics() {
+  try {
+    for (const key of Object.keys(localStorage).filter(item => item.startsWith(pendingPrefix))) {
+      void sendDiagnostic(JSON.parse(localStorage.getItem(key)),key);
+    }
+  } catch { /* Browser storage is optional for online diagnostics. */ }
+}
+$('retry').onclick = async () => {
+  if (busy) return;
+  busy = true;
+  try { await saveResult(); } finally { busy = false; }
+};
+window.addEventListener('online',flushDiagnostics);
+flushDiagnostics();
+$('demo-tools').hidden = remote;
+$('mode').textContent = remote ? 'Google Sheets' : 'Локальная демоверсия. Попытки сохраняются в этом браузере.';
+$('access').hidden = !remote;
+function navigate() {
+  const show = (location.hash || '#' + (document.body.dataset.view || 'practice')) === '#metrics';
+  $('training').hidden = show; $('metrics').hidden = !show;
+  $('nav').textContent = show ? 'Тренажёр' : 'Метрики';
+  if (!show) return;
+  $('metrics-title').focus();
+  if (!remote || dashboardKey) void loadMetrics();
+}
+$('nav').onclick = () => { location.hash = $('metrics').hidden ? 'metrics' : 'practice'; };
+window.addEventListener('hashchange',navigate);
+$('access').onsubmit = input => {
+  input.preventDefault();
+  dashboardKey = $('key').value; $('key').value = '';
+  void loadMetrics();
+};
+$('refresh').onclick = () => { void loadMetrics(); };
+async function loadMetrics() {
+  const request = ++metricRequest;
+  $('metrics-info').textContent = 'Загружаем данные…';
+  $('refresh').disabled = true;
+  try {
+    const data = await call('metrics',{key:dashboardKey});
+    if (request !== metricRequest) return;
+    if (!data || data.denied) {
+      dashboardKey = '';
+      $('kpis').replaceChildren(); $('rows').replaceChildren(); $('raw').hidden = true;
+      $('metric-controls').hidden = true;
+      $('metrics-source').textContent = '';
+      $('metrics-info').textContent = 'Нет доступа. Проверьте код доступа.';
+      return;
+    }
+    renderMetrics(data);
+  } catch {
+    if (request === metricRequest) $('metrics-info').textContent = 'Не удалось обновить метрики. Попробуйте ещё раз.';
+  } finally { if (request === metricRequest) $('refresh').disabled = false; }
+}
+function renderMetrics(data) {
+  $('metric-controls').hidden = false; $('raw').hidden = data.rows.length === 0;
+  $('metrics-source').textContent = remote ? 'Попытки · Google Sheets · за всё время' : 'Попытки в этом браузере · за всё время';
+  $('metrics-info').textContent = data.total ? (data.total > 200 ? 'В таблице показаны 200 последних событий.' : '') : 'Нет записанных событий.';
+  const accuracy = data.answers ? new Intl.NumberFormat('ru',{style:'percent',maximumFractionDigits:1}).format(data.correct/data.answers) : 'Нет данных';
+  const cards = [
+    ['Сессии',data.sessions ?? 'Нет данных','Уникальные session_id среди выдач задач.'],
+    ['Выдано задач',data.issued,'Уникальные события «выдана задача».'],
+    ['Сохранено ответов',data.answers,'Уникальные события «отправлен ответ».'],
+    ['Точность',accuracy,`Верные ответы / все сохранённые: ${data.correct} / ${data.answers}.`],
+    ['Ошибки ввода',data.invalid,'Уникальные события «ошибка ввода».'],
+    ['Сбои сохранения',data.failures,'Уникальные зарегистрированные события «сбой сохранения».'],
+  ];
+  $('kpis').replaceChildren(...cards.map(([name,value,description]) => {
+    const card = document.createElement('div'); card.className = 'kpi';
+    const title = document.createElement('div'); title.textContent = name;
+    const amount = document.createElement('strong'); amount.textContent = value;
+    const formula = document.createElement('small'); formula.textContent = description;
+    card.append(title,amount,formula); return card;
+  }));
+  $('rows').replaceChildren(...data.rows.map(row => {
+    const tr = document.createElement('tr');
+    for (const index of [1,0,2,6,4,5,7]) {
+      const td = document.createElement('td'); td.textContent = row[index] === '' ? '—' : row[index]; tr.append(td);
+    }
+    return tr;
+  }));
+}
+navigate();
+</script>
+</body>
+</html>
