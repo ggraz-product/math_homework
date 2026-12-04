@@ -99,6 +99,18 @@ th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-spac
 .guest-offer p{margin-bottom:0}
 #history-page{width:min(100% - 32px,900px)}
 #history-more{margin-top:15px}
+.history-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.history-card{border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.history-card h3{margin:0 0 6px;font-size:16px}
+.history-card progress{display:block;width:100%;height:9px;margin:8px 0;accent-color:var(--blue)}
+.history-card ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.history-card li{padding-top:4px}
+.history-insights{margin:12px 0 21px}
+.history-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.history-filters button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f7f9ff}
+.history-group + .history-group{margin-top:18px}
+.history-group h3{margin:0 0 5px}
+.history-task{padding-inline:6px}
 .history-ok{color:var(--ok);font-weight:650}.history-error{color:var(--error);font-weight:650}
 summary{cursor:pointer;color:var(--blue);font-weight:650;padding:9px 0}
 footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
@@ -107,6 +119,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 .demo label{font-weight:450;margin:0}
 @media(max-width:495px){.bar{padding:8px 16px}.inner{padding:19px 15px}main{margin-top:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:495px){.bar{flex-wrap:wrap}.menu{justify-content:flex-start}.menu .link{padding-inline:8px}}
+@media(max-width:640px){.history-kpis{grid-template-columns:1fr}}
 @media(max-width:365px){.topics{grid-template-columns:1fr}.topic:last-child{grid-column:auto}.levels button{font-size:13px}.bar .brand{font-size:14px}}
 </style>
 </head>
@@ -215,10 +228,17 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <main id="history-page" hidden>
 <article class="surface"><div class="inner">
 <h1 id="history-title" tabindex="-1">Моя история</h1>
+<section id="history-stats" aria-labelledby="history-stats-title" hidden>
+<h2 id="history-stats-title">Точность по темам и сложности</h2>
+<p class="sm">Доля верных среди всех сохранённых ответов, включая повторные попытки.</p>
+<div class="history-kpis" id="history-kpis"></div>
+<p class="history-insights" id="history-insights"></p>
+</section>
+<h2>Попытки</h2>
+<div class="history-filters" id="history-filters" role="group" aria-label="Тема попытки" hidden></div>
 <p id="history-status" class="sm" role="status"></p>
-<div class="table-region" id="history-table" tabindex="0" role="region" aria-label="История попыток" hidden><table>
-<thead><tr><th>Дата и время</th><th>Тема</th><th>Задача</th><th>Мой ответ</th><th>Результат</th></tr></thead>
-<tbody id="history-rows"></tbody></table></div>
+<p id="repeat-status" class="error" role="status"></p>
+<div id="history-groups" hidden></div>
 <button class="secondary" id="history-more" type="button" hidden>Показать ещё</button>
 </div></article>
 </main>
@@ -337,7 +357,7 @@ const demo = {
 };
 async function rpc(name, payload) {
   const {data,error} = await cloudClient.rpc(name,payload).abortSignal(AbortSignal.timeout(20000));
-  if (error) throw Error(error.message);
+  if (error) throw Object.assign(Error(error.message),{code:error.code});
   return data;
 }
 const cloudApi = {
@@ -437,6 +457,14 @@ function context(name) {
   $(name+'-tag').textContent = style[1]+' · '+task.level;
   $(name+'-text').textContent = task.text;
 }
+function openTask(issued) {
+  task = issued;
+  topic = task.topic; level = task.level; previous = task.id;
+  selectionId = '';
+  result = null; raw = '';
+  context('exercise'); $('answer').value = ''; inputError('');
+  step('exercise'); $('answer').focus();
+}
 function disableResultActions(disabled) {
   for (const id of ['next-task','retry','result-back']) $(id).disabled = disabled;
 }
@@ -458,12 +486,7 @@ async function loadTask(fromResult) {
     }
     const issued = await call('issue',{id:selectionId,session:selectionSession,topic,level,previous});
     if (revision !== accountVersion) return;
-    task = issued;
-    previous = task.id;
-    selectionId = '';
-    result = null; raw = '';
-    context('exercise'); $('answer').value = ''; inputError('');
-    step('exercise'); $('answer').focus();
+    openTask(issued);
   } catch {
     if (revision === accountVersion) error.textContent = 'Не удалось загрузить задачу. Попробуйте ещё раз.';
   } finally {
@@ -684,47 +707,201 @@ function renderMetrics(data) {
     return tr;
   }));
 }
-let historyCursor = null, historyRequest = 0;
+let historyCursor = null, historyRequest = 0, historyTopic = '', repeatRequest = null;
+const historyGroups = new Map();
 const timeFormat = new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'});
+const historyPercent = new Intl.NumberFormat('ru',{style:'percent',maximumFractionDigits:1});
+function element(tag,text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+for (const [value,title] of [['','Все темы'],...topics]) {
+  const button = element('button',title);
+  button.type = 'button'; button.className = 'secondary'; button.dataset.value = value;
+  button.onclick = () => {
+    if (historyTopic === value || busy) return;
+    historyTopic = value;
+    void loadHistory(true);
+  };
+  $('history-filters').append(button);
+}
 function clearHistory() {
   historyCursor = null;
-  $('history-rows').replaceChildren();
-  $('history-table').hidden = true;
+  historyGroups.clear();
+  $('history-groups').replaceChildren();
+  $('history-groups').hidden = true;
   $('history-more').hidden = true;
+  $('repeat-status').textContent = '';
+}
+function makeHistoryGroups() {
+  for (const [topic,title] of topics) {
+    const group = element('section'); group.className = 'history-group'; group.hidden = true;
+    const table = element('table'), head = element('thead'), header = element('tr'), body = element('tbody');
+    for (const label of ['Дата и время','Сложность','Задача','Мой ответ','Результат']) {
+      const col = element('th',label); col.setAttribute('scope','col'); header.append(col);
+    }
+    const region = element('div'); region.className = 'table-region'; region.tabIndex = 0;
+    region.setAttribute('role','region'); region.setAttribute('aria-label',title);
+    head.append(header); table.append(head,body); region.append(table);
+    group.append(element('h3',title),region);
+    historyGroups.set(topic,{group,body});
+    $('history-groups').append(group);
+  }
+}
+function localHistoryRows() {
+  const taskLevels = new Map(fixture.tasks.map(task => [task.id,task.level]));
+  return storedRows(eventPrefix).filter(row => row[6] === types.answer).sort(compareRows).map(row => ({
+    id:row[0],created_at:row[1],task_id:row[2],topic:row[3],level:taskLevels.get(row[2]),raw_answer:row[4],correct:row[5] === 'верно',
+  }));
+}
+function localTopicCounts(rows) {
+  const summary = new Map();
+  for (const row of rows) {
+    const key = row.topic + '/' + row.level;
+    if (!summary.has(key)) summary.set(key,{topic:row.topic,level:row.level,attempts:0,correct:0});
+    const counts = summary.get(key);
+    counts.attempts++;
+    if (row.correct) counts.correct++;
+  }
+  return [...summary.values()];
+}
+async function readHistory() {
+  const cursor = {p_before:historyCursor?.created_at ?? null,p_before_id:historyCursor?.id ?? null};
+  if (!cloud) {
+    const rows = localHistoryRows();
+    return {rows:rows.filter(row => !historyTopic || row.topic === historyTopic),summary:localTopicCounts(rows),enhanced:true};
+  }
+  try {
+    const data = await rpc('trainer_history_panel',{...cursor,p_topic:historyTopic || null});
+    return {...data,enhanced:true};
+  } catch (error) {
+    if (historyTopic || !['PGRST202','42883'].includes(error.code)) throw error;
+    return {rows:await rpc('trainer_history',cursor),summary:null,enhanced:false};
+  }
+}
+function renderHistoryStats(summary) {
+  const visible = Array.isArray(summary);
+  $('history-stats').hidden = !visible;
+  if (!visible) {
+    $('history-kpis').replaceChildren(); $('history-insights').textContent = '';
+    return;
+  }
+  const combined = topics.map(([topic,title]) => {
+    const levelsSummary = levels.map(level => summary.find(row => row.topic === topic && row.level === level) ||
+      {level,attempts:0,correct:0});
+    const attempts = levelsSummary.reduce((total,row) => total + row.attempts,0);
+    const correct = levelsSummary.reduce((total,row) => total + row.correct,0);
+    return {title,attempts,correct,levelsSummary};
+  });
+  const statText = ({attempts,correct}) => attempts ?
+    historyPercent.format(correct/attempts) + ' · ' + correct + ' из ' + attempts : 'Нет ответов';
+  $('history-kpis').replaceChildren(...combined.map(row => {
+    const card = element('article'); card.className = 'history-card';
+    card.append(element('h3',row.title),element('strong',statText(row)));
+    if (row.attempts) {
+      const bar = element('progress'); bar.max = row.attempts; bar.value = row.correct;
+      bar.setAttribute('aria-label','Точность по теме «' + row.title + '»');
+      card.append(bar);
+    }
+    const list = element('ul');
+    for (const item of row.levelsSummary) list.append(element('li',item.level + ' · ' + statText(item)));
+    card.append(list);
+    return card;
+  }));
+  const comparable = combined.filter(row => row.attempts >= 5);
+  const accuracies = comparable.map(row => row.correct/row.attempts);
+  const best = Math.max(...accuracies), worst = Math.min(...accuracies);
+  if (comparable.length < 2) {
+    $('history-insights').textContent = 'Для сравнения нужно по 5 сохранённых ответов в двух темах.';
+  } else if (best === worst) {
+    $('history-insights').textContent = 'В темах с пятью и более ответами точность одинаковая.';
+  } else {
+    const names = accuracy => comparable.filter(row => row.correct/row.attempts === accuracy)
+      .map(row => '«' + row.title + '»').join(', ');
+    $('history-insights').textContent = 'Самая высокая точность в ' + names(best) +
+      ' (' + historyPercent.format(best) + '). Стоит повторить ' + names(worst) +
+      ' (' + historyPercent.format(worst) + ').';
+  }
+}
+function appendHistoryRow(entry,canRepeat) {
+  const section = historyGroups.get(entry.topic);
+  if (!section) return;
+  const tr = element('tr');
+  const taskCell = element('td');
+  if (canRepeat) {
+    const button = element('button',entry.task_id);
+    button.type = 'button'; button.className = 'link history-task';
+    button.setAttribute('aria-label','Решить задачу ' + entry.task_id + ' заново');
+    button.onclick = () => repeatTask(entry,button);
+    taskCell.append(button);
+  } else taskCell.textContent = entry.task_id;
+  const verdict = element('td',entry.correct ? 'Верно' : 'Неверно');
+  verdict.className = entry.correct ? 'history-ok' : 'history-error';
+  tr.append(element('td',timeFormat.format(new Date(entry.created_at))),element('td',entry.level || '—'),
+    taskCell,element('td',entry.raw_answer),verdict);
+  section.body.append(tr);
+  section.group.hidden = false;
+  $('history-groups').hidden = false;
 }
 async function loadHistory(replace) {
   const request = ++historyRequest;
-  if (replace) clearHistory();
+  if (replace) { clearHistory(); makeHistoryGroups(); }
+  for (const button of $('history-filters').children) button.setAttribute('aria-pressed',button.dataset.value === historyTopic);
   $('history-status').textContent = 'Загружаем историю…';
   $('history-more').disabled = true;
   try {
-    const rows = cloud ? await rpc('trainer_history',{
-      p_before:historyCursor?.created_at ?? null,p_before_id:historyCursor?.id ?? null,
-    }) : storedRows(eventPrefix).filter(row => row[6] === types.answer).sort(compareRows).map(row => ({
-      id:row[0],created_at:row[1],task_id:row[2],topic:row[3],raw_answer:row[4],correct:row[5] === 'верно',
-    }));
+    const {rows,summary,enhanced} = await readHistory();
     if (request !== historyRequest) return;
-    const page = cloud ? rows.slice(0,30) : rows;
-    for (const entry of page) {
-      const tr = document.createElement('tr');
-      const topic = [entry.topic,entry.level].filter(Boolean).join(' · ');
-      for (const value of [timeFormat.format(new Date(entry.created_at)),topic,entry.task_id,entry.raw_answer]) {
-        const td = document.createElement('td'); td.textContent = value; tr.append(td);
-      }
-      const verdict = document.createElement('td');
-      verdict.textContent = entry.correct ? 'Верно' : 'Неверно';
-      verdict.className = entry.correct ? 'history-ok' : 'history-error';
-      tr.append(verdict);
-      $('history-rows').append(tr);
+    if (replace) {
+      renderHistoryStats(summary);
+      $('history-filters').hidden = !enhanced;
     }
+    const page = cloud ? rows.slice(0,30) : rows;
+    for (const entry of page) appendHistoryRow(entry,enhanced);
     if (page.length) historyCursor = page.at(-1);
-    $('history-table').hidden = !$('history-rows').children.length;
     $('history-more').hidden = !cloud || rows.length < 31;
-    $('history-status').textContent = $('history-table').hidden ? 'Пока нет сохранённых ответов.' : '';
+    $('history-status').textContent = !enhanced ? 'Для статистики и повтора задач нужна миграция 003_history.sql.' :
+      $('history-groups').hidden ? 'Пока нет сохранённых ответов.' : '';
   } catch {
     if (request !== historyRequest) return;
-    $('history-status').textContent = 'История недоступна. Попробуйте обновить раздел.';
+    $('history-status').textContent = 'История недоступна. Попробуй обновить раздел.';
   } finally { if (request === historyRequest) $('history-more').disabled = false; }
+}
+function repeatLocal(entry,request) {
+  const saved = JSON.parse(localStorage.getItem(eventPrefix + entry.id));
+  const source = saved?.[6] === types.answer && fixture.tasks.find(task => task.id === saved[2]);
+  if (!source) throw Error('Задача недоступна');
+  localWrite(event(request.id + ':issue',request.session,source,types.issue));
+  return {id:source.id,topic:source.topic,level:source.level,text:source.text,ticket:{id:request.id,session:request.session,task:source.id}};
+}
+async function repeatTask(entry,button) {
+  if (busy) return;
+  const revision = accountVersion;
+  const request = historyRequest;
+  if (repeatRequest?.attempt !== entry.id) repeatRequest = {attempt:entry.id,id:uid(),session:sessionId()};
+  const next = repeatRequest;
+  busy = true; button.disabled = true;
+  $('repeat-status').textContent = 'Открываем задачу…';
+  try {
+    const issued = cloud ? await rpc('trainer_repeat',{p_attempt_id:entry.id,p_id:next.id,p_session:next.session}) :
+      repeatLocal(entry,next);
+    if (revision !== accountVersion || request !== historyRequest || $('history-page').hidden) return;
+    repeatRequest = null;
+    location.hash = 'practice';
+    navigate();
+    openTask(issued);
+    $('repeat-status').textContent = '';
+  } catch {
+    if (revision === accountVersion && request === historyRequest) {
+      $('repeat-status').textContent = 'Задача не открылась. Попробуй ещё раз.';
+    }
+  } finally {
+    if (revision === accountVersion) {
+      busy = false; button.disabled = false;
+      renderSelection();
+    }
+  }
 }
 $('history-more').onclick = () => { void loadHistory(false); };
 function clearPractice() {
@@ -757,7 +934,9 @@ function showAccount(user) {
   if (guestMode) return;
   accountVersion++;
   historyRequest++; metricRequest++;
-  clearHistory();
+  historyTopic = ''; repeatRequest = null;
+  clearHistory(); renderHistoryStats(null);
+  $('history-filters').hidden = true;
   $('history-status').textContent = '';
   $('rows').replaceChildren(); $('kpis').replaceChildren();
   $('raw').hidden = true; $('metric-controls').hidden = true; $('metrics-info').textContent = '';
