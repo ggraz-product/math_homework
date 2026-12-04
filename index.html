@@ -113,14 +113,15 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 </div></header>
 <main id="account" hidden>
 <article class="surface"><div class="inner">
-<h1>Вход в тренажёр</h1>
-<p>Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.</p>
+<h1 id="account-title">Вход в тренажёр</h1>
+<p id="account-intro">Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.</p>
 <form id="login-form" hidden>
 <label for="email">Почта</label>
 <input id="email" type="email" autocomplete="username" maxlength="254" required>
 <label for="password">Пароль</label>
 <input id="password" type="password" autocomplete="current-password" maxlength="128" required>
 <button class="primary" id="login-button" type="submit">Войти</button>
+<button class="link" id="auth-mode" type="button">Создать аккаунт</button>
 </form>
 <p class="sm" id="account-status" role="status"></p>
 </div></article>
@@ -200,8 +201,8 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 </div></article>
 </main>
 <footer id="mode"></footer>
-<script id="supabase-config" type="application/json">{}</script>
-<script id="fixture" type="application/json">{"tasks":[{"id":"TR-01","topic":"тригонометрия","level":"простая","text":"Найдите sin 30°. Введите десятичное число.","answer":0.5,"explanation":"1. В прямоугольном треугольнике катет напротив 30° равен половине гипотенузы.\n2. По определению синуса делим этот катет на гипотенузу и получаем 0,5.","educational":true},{"id":"TR-02","topic":"тригонометрия","level":"простая","text":"Найдите cos 60°. Введите десятичное число.","answer":0.5,"explanation":"1. Для дополнительных углов cos 60° = sin 30°.\n2. Подставляем sin 30° = 1/2 и получаем 0,5.","educational":true},{"id":"TR-03","topic":"тригонометрия","level":"средняя","text":"Вычислите 2·sin(30°)·cos(30°). Округлите ответ до сотых.","answer":0.87,"explanation":"1. По формуле двойного угла 2·sin 30°·cos 30° = sin 60°.\n2. Точное значение sin 60° = √3/2 = 0,8660…\n3. Округляем до сотых и получаем 0,87.","educational":true},{"id":"TR-04","topic":"тригонометрия","level":"средняя","text":"Известно, что cos α = 0,8. Найдите sin² α.","answer":0.36,"explanation":"1. Из тождества sin² α + cos² α = 1 выражаем sin² α.\n2. Получаем 1 − 0,8² = 1 − 0,64 = 0,36.","educational":true},{"id":"TR-05","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения sin(2x) = 1/2 на промежутке 0° ≤ x \u003c 360°?","answer":4.0,"explanation":"1. Подставим t = 2x. Тогда 0° ≤ t \u003c 720°.\n2. В первом периоде sin t = 1/2 при t = 30° и 150°, во втором — при 390° и 510°.\n3. Каждому значению t соответствует одно x, поэтому решений 4.","educational":true},{"id":"TR-06","topic":"тригонометрия","level":"сложная","text":"Угол α острый, tg α = 2. Найдите cos(2α).","answer":-0.6,"explanation":"1. Делим числитель и знаменатель выражения (cos² α − sin² α)/(cos² α + sin² α) на cos² α.\n2. Получаем cos(2α) = (1 − tg² α)/(1 + tg² α).\n3. Подставляем 2 и получаем −3/5 = −0,6.","educational":true},{"id":"LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 32.","answer":5.0,"explanation":"1. Логарифм равен показателю, в который надо возвести 2, чтобы получить 32.\n2. Поскольку 2⁵ = 32, ответ 5.","educational":true},{"id":"LG-02","topic":"логарифмы","level":"простая","text":"Вычислите log₃(1/27).","answer":-3.0,"explanation":"1. Записываем 27 как 3³.\n2. Тогда 1/27 = 3⁻³, поэтому логарифм равен −3.","educational":true},{"id":"LG-03","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₂(x − 1) = 3.","answer":9.0,"explanation":"1. Для логарифма необходимо x − 1 > 0, то есть x > 1.\n2. Переходим к степени и получаем x − 1 = 2³ = 8.\n3. Отсюда x = 9, что удовлетворяет условию x > 1.","educational":true},{"id":"LG-04","topic":"логарифмы","level":"средняя","text":"Вычислите log₅ 125 − log₅ 25 + log₅ 5.","answer":2.0,"explanation":"1. Представляем аргументы как степени 5: 125 = 5³, 25 = 5², 5 = 5¹.\n2. После подстановки получаем 3 − 2 + 1 = 2.","educational":true},{"id":"LG-05","topic":"логарифмы","level":"сложная","text":"Решите уравнение log₂(x − 1) + log₂(x − 3) = 3.","answer":5.0,"explanation":"1. Оба аргумента должны быть положительными, поэтому x > 3.\n2. Объединяем логарифмы и получаем (x − 1)(x − 3) = 8.\n3. Раскрываем скобки и раскладываем x² − 4x − 5 = (x − 5)(x + 1).\n4. Из корней 5 и −1 условию x > 3 удовлетворяет 5.","educational":true},{"id":"LG-06","topic":"логарифмы","level":"сложная","text":"Найдите сумму всех действительных решений уравнения (log₂ x)² − 5·log₂ x + 6 = 0.","answer":12.0,"explanation":"1. Область допустимых значений: x > 0. Вводим t = log₂ x.\n2. Уравнение (t − 2)(t − 3) = 0 даёт t = 2 и t = 3.\n3. Возвращаемся к x и получаем 2² = 4, 2³ = 8. Оба корня положительны, их сумма 12.","educational":true},{"id":"TX-01","topic":"текстовые задачи","level":"простая","text":"Тетрадь стоила 240 рублей. Цену снизили на 15%. Сколько рублей стоит тетрадь после скидки?","answer":204.0,"explanation":"1. Скидка составляет 240 · 0,15 = 36 рублей.\n2. Вычитаем скидку: 240 − 36 = 204 рубля.","educational":true},{"id":"TX-02","topic":"текстовые задачи","level":"простая","text":"Велосипедист ехал 2,5 часа со скоростью 16 км/ч. Сколько километров он проехал?","answer":40.0,"explanation":"1. При постоянной скорости расстояние равно произведению скорости и времени.\n2. Умножаем 16 на 2,5 и получаем 40 км.","educational":true},{"id":"TX-03","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста одновременно выехали навстречу друг другу из пунктов в 72 км друг от друга. Их скорости 14 и 10 км/ч. Через сколько часов они встретятся?","answer":3.0,"explanation":"1. За каждый час расстояние между ними уменьшается на 14 + 10 = 24 км.\n2. Делим исходное расстояние на скорость сближения: 72 / 24 = 3 часа.","educational":true},{"id":"TX-04","topic":"текстовые задачи","level":"средняя","text":"Цену товара повысили на 20%. Затем новую цену снизили на 20%, и получилось 960 рублей. Найдите исходную цену в рублях.","answer":1000.0,"explanation":"1. Повышение умножает исходную цену на 1,2, снижение новой цены — на 0,8.\n2. Общий множитель равен 1,2 · 0,8 = 0,96.\n3. Исходная цена равна 960 / 0,96 = 1000 рублей.","educational":true},{"id":"TX-05","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 6 часов. Первый насос в одиночку наполняет бак за 10 часов. За сколько часов наполнит бак второй насос при постоянной производительности?","answer":15.0,"explanation":"1. Вместе насосы наполняют 1/6 бака в час, первый — 1/10.\n2. На второй приходится 1/6 − 1/10 = 1/15 бака в час.\n3. Для целого бака второму насосу нужно 15 часов.","educational":true},{"id":"TX-06","topic":"текстовые задачи","level":"сложная","text":"Смешали 10%-й и 35%-й растворы соли и получили 20 кг 25%-го раствора. Сколько килограммов 35%-го раствора использовали?","answer":12.0,"explanation":"1. Пусть x — масса 35%-го раствора. Тогда масса 10%-го раствора равна 20 − x.\n2. Соль сохраняется при смешивании: 0,35x + 0,10(20 − x) = 0,25 · 20.\n3. Отсюда 0,25x + 2 = 5, поэтому x = 12 кг. Проверка: 4,2 + 0,8 = 5 кг соли.","educational":true}]}</script>
+<script id="supabase-config" type="application/json">{"url": "https://cphfaofvvothakoctjrg.supabase.co", "publishableKey": "sb_publishable_I2zi6XJ6guGY26nNMPThQw_pR-hvPhL"}</script>
+<script id="fixture" type="application/json">null</script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -687,6 +688,22 @@ function showAccount(user) {
     } catch { /* Keep metrics locked when the role lookup fails. */ }
   },0);
 }
+let registering = false, authBusy = false;
+function setAuthMode(createAccount) {
+  registering = createAccount;
+  $('account-title').textContent = registering ? 'Создать аккаунт' : 'Вход в тренажёр';
+  $('account-intro').textContent = registering ? 'Укажи свою почту и придумай пароль от 8 символов.' :
+    'Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.';
+  $('password').value = '';
+  $('password').autocomplete = registering ? 'new-password' : 'current-password';
+  $('password').minLength = registering ? 8 : 0;
+  $('login-button').textContent = registering ? 'Зарегистрироваться' : 'Войти';
+  $('auth-mode').textContent = registering ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
+  $('account-status').textContent = '';
+}
+$('auth-mode').onclick = () => {
+  if (!authBusy) setAuthMode(!registering);
+};
 async function startCloud() {
   $('account-status').textContent = 'Подключаем вход…';
   try {
@@ -712,16 +729,47 @@ async function startCloud() {
 }
 $('login-form').onsubmit = async input => {
   input.preventDefault();
-  buttonBusy('login-button',true,'Входим…');
+  if (authBusy || !cloudClient) return;
+  authBusy = true;
+  $('auth-mode').disabled = true;
+  buttonBusy('login-button',true,registering ? 'Создаём аккаунт…' : 'Входим…');
   $('account-status').textContent = '';
+  const email = $('email').value.trim();
   const password = $('password').value;
   $('password').value = '';
   try {
-    const {data,error} = await cloudClient.auth.signInWithPassword({email:$('email').value.trim(),password});
+    const {data,error} = registering ? await cloudClient.auth.signUp({email,password}) :
+      await cloudClient.auth.signInWithPassword({email,password});
     if (error) throw error;
+    if (registering) {
+      setAuthMode(false);
+      if (!data.session) {
+        $('account-status').textContent = 'Supabase не открыл сессию. Если у тебя уже есть аккаунт, попробуй войти. Иначе сообщи организатору.';
+        return;
+      }
+    }
     showAccount(data.user);
-  } catch { $('account-status').textContent = 'Войти не удалось. Проверьте почту и пароль.'; }
-  finally { buttonBusy('login-button',false,'Войти'); }
+  } catch (error) {
+    let message = 'Войти не удалось. Проверь почту и пароль.';
+    if (error.code === 'email_not_confirmed') {
+      message = 'Supabase пометил эту почту как неподтверждённую. Сообщи организатору.';
+    } else if (registering) {
+      const messages = {
+        signup_disabled:'Регистрация пока закрыта. Обратись к организатору.',
+        email_provider_disabled:'Регистрация по почте пока отключена. Обратись к организатору.',
+        weak_password:'Придумай более надёжный пароль.',
+        over_email_send_rate_limit:'Слишком много запросов на отправку письма. Попробуй чуть позже.',
+        email_address_not_authorized:'Сервис не смог отправить письмо на этот адрес. Обратись к организатору.',
+        user_already_exists:'Аккаунт с этой почтой уже есть. Перейди ко входу.',
+      };
+      message = messages[error.code] || 'Создать аккаунт не удалось. Проверь данные и попробуй ещё раз.';
+    }
+    $('account-status').textContent = message;
+  } finally {
+    authBusy = false;
+    $('auth-mode').disabled = false;
+    buttonBusy('login-button',false,registering ? 'Зарегистрироваться' : 'Войти');
+  }
 };
 $('logout').onclick = async () => {
   $('logout').disabled = true;
