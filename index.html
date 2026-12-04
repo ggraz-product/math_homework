@@ -97,6 +97,7 @@ th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-spac
 .guest-offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .guest-offer .secondary{width:100%;margin-bottom:8px}
 .guest-offer p{margin-bottom:0}
+.entry-actions{display:grid;gap:8px;margin:18px 0 8px}
 #history-page{width:min(100% - 32px,900px)}
 #history-more{margin-top:15px}
 .history-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -129,11 +130,23 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <nav class="menu" aria-label="Разделы">
 <button class="link" id="practice-link" type="button" hidden>Тренировка</button>
 <button class="link" id="history-link" type="button" hidden>Моя история</button>
-<button class="link" id="nav" type="button">Метрики</button>
+<button class="link" id="nav" type="button" hidden>Метрики</button>
 <button class="link" id="logout" type="button" hidden>Выйти</button>
 <button class="link" id="guest-login" type="button" hidden>Войти</button>
+<button class="link" id="guest-home" type="button" hidden>На главную</button>
 </nav>
 </div></header>
+<main id="home" hidden>
+<article class="surface"><div class="inner">
+<h1 id="home-title" tabindex="-1">Практика по математике</h1>
+<p>Выбери тему и уровень, решай задачи и смотри разбор.</p>
+<div class="entry-actions">
+<button class="primary" id="home-login" type="button">Войти</button>
+<button class="secondary" id="home-guest" type="button">Попробовать без входа</button>
+</div>
+<p class="sm">В гостевом режиме попытки не сохраняются.</p>
+</div></article>
+</main>
 <main id="account" hidden>
 <article class="surface"><div class="inner">
 <h1 id="account-title">Вход в тренажёр</h1>
@@ -155,9 +168,10 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <button class="secondary" id="guest-start" type="button">Попробовать без входа</button>
 <p class="sm">В гостевом режиме попытки не сохраняются.</p>
 </div>
+<button class="link back" id="account-home" type="button">На главную</button>
 </div></article>
 </main>
-<main id="training">
+<main id="training" hidden>
 <article class="surface">
 <div id="stripe" hidden></div>
 <div class="inner">
@@ -279,29 +293,12 @@ function numeric(raw) {
 function event(id, session, task, type, raw = '', verdict = '') {
   return [id,new Date().toISOString(),task.id,task.topic,raw,verdict,type,session];
 }
-function storedRows(namespace) {
-  return Object.keys(localStorage).filter(key => key.startsWith(namespace))
-    .map(key => JSON.parse(localStorage.getItem(key))).filter(Boolean);
-}
 function localWrite(row) {
   const key = eventPrefix + row[0];
   const existing = localStorage.getItem(key);
   if (existing) return JSON.parse(existing);
   localStorage.setItem(key, JSON.stringify(row));
   return row;
-}
-function compareRows(a,b) { return String(b[1]).localeCompare(String(a[1])); }
-function summarize(rows) {
-  const entries = [...new Map(rows.filter(row => row[0] && !String(row[0]).startsWith('TEST-')).map(row => [row[0], row])).values()];
-  const issued = entries.filter(row => row[6] === types.issue);
-  const answers = entries.filter(row => row[6] === types.answer);
-  return {
-    issued:issued.length, answers:answers.length, correct:answers.filter(row => row[5] === 'верно').length,
-    sessions:issued.some(row => row[7]) ? new Set(issued.map(row => row[7]).filter(Boolean)).size : null,
-    invalid:entries.filter(row => row[6] === types.invalid).length,
-    failures:entries.filter(row => row[6] === types.fail).length,
-    total:entries.length, rows:entries.sort(compareRows).slice(0,200),
-  };
 }
 function chooseTask(tasks,{topic,level,previous}) {
   const candidates = tasks.filter(task => task.topic === topic && task.level === level);
@@ -353,7 +350,6 @@ const demo = {
     localWrite(event(task.ticket.id + ':failure',task.ticket.session,task,types.fail,
       result.proof.raw,result.proof.correct ? 'верно' : 'неверно'));
   },
-  metrics() { return summarize(storedRows(eventPrefix)); },
 };
 async function rpc(name, payload) {
   const {data,error} = await cloudClient.rpc(name,payload).abortSignal(AbortSignal.timeout(20000));
@@ -377,6 +373,7 @@ const cloudApi = {
   metrics() { return rpc('trainer_metrics',{}); },
 };
 function call(method,payload) {
+  if (method === 'metrics' && !mayRequestMetrics()) return Promise.reject(Error('Нет доступа к метрикам'));
   if (guestMode) return Promise.resolve().then(() => guest[method](payload));
   if (cloud) {
     if (!accountId) return Promise.reject(Error('Войдите в тренажёр'));
@@ -600,6 +597,7 @@ function flushDiagnostics() {
     if (accountId && !guestMode) for (const [key,payload] of cloudDiagnostics) void sendDiagnostic(payload,key);
     return;
   }
+  if (guestMode || (!remote && location.hash !== '#demo')) return;
   try {
     for (const key of Object.keys(localStorage).filter(item => item.startsWith(pendingPrefix))) {
       void sendDiagnostic(JSON.parse(localStorage.getItem(key)),key);
@@ -615,24 +613,40 @@ $('retry').onclick = async () => {
 window.addEventListener('online',flushDiagnostics);
 flushDiagnostics();
 $('demo-tools').hidden = remote || cloud;
-$('demo-tools').hidden = remote || cloud;
 $('access').hidden = !remote;
+function mayReadMetrics() {
+  return !guestMode && canViewMetrics && (cloud ? Boolean(accountId) : remote && Boolean(dashboardKey));
+}
+function mayRequestMetrics() {
+  return mayReadMetrics() || (!guestMode && remote && document.body.dataset.view === 'metrics' && Boolean(dashboardKey));
+}
 function navigate() {
-  const page = location.hash.slice(1) || document.body.dataset.view || 'practice';
-  const signedOut = cloud && !accountId && !guestMode;
-  const showHistory = page === 'history' && !signedOut && !remote && !guestMode;
-  const showMetrics = page === 'metrics' && !signedOut && !guestMode && (!cloud || canViewMetrics);
-  $('account').hidden = !signedOut;
-  $('training').hidden = signedOut || showHistory || showMetrics;
+  const page = location.hash.slice(1) || document.body.dataset.view || (accountId ? 'practice' : 'home');
+  if (guestMode && (page === 'home' || page === 'login')) setGuestMode(false);
+  const signedIn = cloud && Boolean(accountId) && !guestMode;
+  const needsSignIn = cloud && !signedIn && !guestMode;
+  const localDemo = !remote && !cloud && !guestMode && page === 'demo';
+  const showHome = page === 'home' || (needsSignIn && page === 'practice') ||
+    (!remote && !cloud && !guestMode && !localDemo && page !== 'login');
+  const showAccount = !guestMode && !signedIn && (page === 'login' || (needsSignIn && !showHome));
+  const showHistory = page === 'history' && signedIn;
+  const remoteMetricsEntry = remote && document.body.dataset.view === 'metrics' && !guestMode;
+  const showMetrics = page === 'metrics' && (mayReadMetrics() || remoteMetricsEntry);
+  $('home').hidden = !showHome;
+  $('account').hidden = !showAccount;
+  if (showAccount && !cloud) $('account-status').textContent = 'Для входа открой настроенную сборку dist/index.html.';
+  $('training').hidden = showHome || showAccount || showHistory || showMetrics;
   $('metrics').hidden = !showMetrics;
   $('history-page').hidden = !showHistory;
-  $('history-link').hidden = remote || signedOut || guestMode;
-  $('practice-link').hidden = remote || signedOut || guestMode;
-  $('nav').hidden = signedOut || guestMode || (cloud && !canViewMetrics);
-  $('logout').hidden = !cloud || signedOut || guestMode;
+  $('history-link').hidden = !signedIn || showHome;
+  $('practice-link').hidden = !signedIn || showHome;
+  $('nav').hidden = !mayReadMetrics() || showHome;
+  $('logout').hidden = !signedIn || showHome;
   $('guest-login').hidden = !guestMode;
-  $('mode').textContent = guestMode ? 'Гостевой режим · без истории' : cloud ? '' : remote ? 'Google Sheets' :
-    'Локальная демоверсия. Попытки сохраняются в этом браузере.';
+  $('guest-home').hidden = !guestMode;
+  $('demo-tools').hidden = !localDemo;
+  $('mode').textContent = guestMode ? 'Гостевой режим · без истории' : localDemo ?
+    'Локальная демоверсия. Попытки сохраняются в этом браузере.' : remote && !showHome ? 'Google Sheets' : '';
   $('nav').textContent = remote && showMetrics ? 'Тренажёр' : 'Метрики';
   $('practice-link').setAttribute('aria-current',$('training').hidden ? 'false' : 'page');
   $('history-link').setAttribute('aria-current',showHistory ? 'page' : 'false');
@@ -643,45 +657,73 @@ function navigate() {
   }
   if (showMetrics) {
     $('metrics-title').focus();
-    if (!remote || dashboardKey) void loadMetrics();
+    if (mayRequestMetrics()) void loadMetrics();
   }
 }
-$('nav').onclick = () => { location.hash = remote && !$('metrics').hidden ? 'practice' : 'metrics'; };
+$('nav').onclick = () => {
+  if (mayReadMetrics()) location.hash = remote && !$('metrics').hidden ? 'practice' : 'metrics';
+};
 $('practice-link').onclick = () => { location.hash = 'practice'; };
 $('history-link').onclick = () => { location.hash = 'history'; };
-$('guest-start').onclick = () => changeGuestMode(true);
-$('guest-login').onclick = () => changeGuestMode(false);
+function openEntry(page) {
+  if (authBusy) return;
+  setGuestMode(false);
+  location.hash = page;
+  navigate();
+  if (page === 'home') $('home-title').focus();
+  else if (!$('account').hidden) $('email').focus();
+  else loadAccountRole();
+}
+function startGuest() {
+  if (authBusy) return;
+  setGuestMode(true);
+  location.hash = 'practice';
+  navigate();
+  $('topics').firstElementChild.focus();
+}
+$('guest-start').onclick = startGuest;
+$('home-guest').onclick = startGuest;
+$('guest-login').onclick = () => openEntry('login');
+$('home-login').onclick = () => openEntry('login');
+$('guest-home').onclick = () => openEntry('home');
+$('account-home').onclick = () => openEntry('home');
 window.addEventListener('hashchange',navigate);
 $('access').onsubmit = input => {
   input.preventDefault();
+  if (!remote || guestMode || $('metrics').hidden) return;
   dashboardKey = $('key').value; $('key').value = '';
   void loadMetrics();
 };
 $('refresh').onclick = () => { void loadMetrics(); };
 async function loadMetrics() {
+  if (!mayRequestMetrics() || $('metrics').hidden) return;
   const request = ++metricRequest;
   $('metrics-info').textContent = 'Загружаем данные…';
   $('refresh').disabled = true;
   try {
     const data = await call('metrics',{key:dashboardKey});
-    if (request !== metricRequest) return;
+    if (request !== metricRequest || !mayRequestMetrics() || $('metrics').hidden) return;
     if (!data || data.denied) {
       dashboardKey = '';
+      canViewMetrics = false;
       $('kpis').replaceChildren(); $('rows').replaceChildren(); $('raw').hidden = true;
       $('metric-controls').hidden = true;
       $('metrics-source').textContent = '';
       $('metrics-info').textContent = 'Нет доступа. Проверьте код доступа.';
+      $('nav').hidden = true;
       return;
     }
+    if (remote) canViewMetrics = true;
     renderMetrics(data);
   } catch {
     if (request === metricRequest) $('metrics-info').textContent = 'Не удалось обновить метрики. Попробуйте ещё раз.';
   } finally { if (request === metricRequest) $('refresh').disabled = false; }
 }
 function renderMetrics(data) {
+  $('nav').hidden = !mayReadMetrics();
+  if (remote) $('nav').textContent = 'Тренажёр';
   $('metric-controls').hidden = false; $('raw').hidden = data.rows.length === 0;
-  $('metrics-source').textContent = cloud ? 'Попытки · Supabase · за всё время' : remote ?
-    'Попытки · Google Sheets · за всё время' : 'Попытки в этом браузере · за всё время';
+  $('metrics-source').textContent = cloud ? 'Попытки · Supabase · за всё время' : 'Попытки · Google Sheets · за всё время';
   $('metrics-info').textContent = data.total ? (data.total > 200 ? 'В таблице показаны 200 последних событий.' : '') : 'Нет записанных событий.';
   const accuracy = data.answers ? new Intl.NumberFormat('ru',{style:'percent',maximumFractionDigits:1}).format(data.correct/data.answers) : 'Нет данных';
   const cards = [
@@ -749,29 +791,8 @@ function makeHistoryGroups() {
     $('history-groups').append(group);
   }
 }
-function localHistoryRows() {
-  const taskLevels = new Map(fixture.tasks.map(task => [task.id,task.level]));
-  return storedRows(eventPrefix).filter(row => row[6] === types.answer).sort(compareRows).map(row => ({
-    id:row[0],created_at:row[1],task_id:row[2],topic:row[3],level:taskLevels.get(row[2]),raw_answer:row[4],correct:row[5] === 'верно',
-  }));
-}
-function localTopicCounts(rows) {
-  const summary = new Map();
-  for (const row of rows) {
-    const key = row.topic + '/' + row.level;
-    if (!summary.has(key)) summary.set(key,{topic:row.topic,level:row.level,attempts:0,correct:0});
-    const counts = summary.get(key);
-    counts.attempts++;
-    if (row.correct) counts.correct++;
-  }
-  return [...summary.values()];
-}
 async function readHistory() {
   const cursor = {p_before:historyCursor?.created_at ?? null,p_before_id:historyCursor?.id ?? null};
-  if (!cloud) {
-    const rows = localHistoryRows();
-    return {rows:rows.filter(row => !historyTopic || row.topic === historyTopic),summary:localTopicCounts(rows),enhanced:true};
-  }
   try {
     const data = await rpc('trainer_history_panel',{...cursor,p_topic:historyTopic || null});
     return {...data,enhanced:true};
@@ -857,23 +878,16 @@ async function loadHistory(replace) {
       renderHistoryStats(summary);
       $('history-filters').hidden = !enhanced;
     }
-    const page = cloud ? rows.slice(0,30) : rows;
+    const page = rows.slice(0,30);
     for (const entry of page) appendHistoryRow(entry,enhanced);
     if (page.length) historyCursor = page.at(-1);
-    $('history-more').hidden = !cloud || rows.length < 31;
+    $('history-more').hidden = rows.length < 31;
     $('history-status').textContent = !enhanced ? 'Для статистики и повтора задач нужна миграция 003_history.sql.' :
       $('history-groups').hidden ? 'Пока нет сохранённых ответов.' : '';
   } catch {
     if (request !== historyRequest) return;
     $('history-status').textContent = 'История недоступна. Попробуй обновить раздел.';
   } finally { if (request === historyRequest) $('history-more').disabled = false; }
-}
-function repeatLocal(entry,request) {
-  const saved = JSON.parse(localStorage.getItem(eventPrefix + entry.id));
-  const source = saved?.[6] === types.answer && fixture.tasks.find(task => task.id === saved[2]);
-  if (!source) throw Error('Задача недоступна');
-  localWrite(event(request.id + ':issue',request.session,source,types.issue));
-  return {id:source.id,topic:source.topic,level:source.level,text:source.text,ticket:{id:request.id,session:request.session,task:source.id}};
 }
 async function repeatTask(entry,button) {
   if (busy) return;
@@ -884,8 +898,7 @@ async function repeatTask(entry,button) {
   busy = true; button.disabled = true;
   $('repeat-status').textContent = 'Открываем задачу…';
   try {
-    const issued = cloud ? await rpc('trainer_repeat',{p_attempt_id:entry.id,p_id:next.id,p_session:next.session}) :
-      repeatLocal(entry,next);
+    const issued = await rpc('trainer_repeat',{p_attempt_id:entry.id,p_id:next.id,p_session:next.session});
     if (revision !== accountVersion || request !== historyRequest || $('history-page').hidden) return;
     repeatRequest = null;
     location.hash = 'practice';
@@ -912,6 +925,13 @@ function clearPractice() {
   buttonBusy('start',false,'Начать'); buttonBusy('check',false,'Проверить');
   buttonBusy('next-task',false,'Следующая задача'); reset();
 }
+function clearMetrics() {
+  metricRequest++;
+  canViewMetrics = false; dashboardKey = '';
+  $('rows').replaceChildren(); $('kpis').replaceChildren();
+  $('raw').hidden = true; $('metric-controls').hidden = true;
+  $('metrics-info').textContent = ''; $('metrics-source').textContent = '';
+}
 function loadAccountRole() {
   if (!accountId || guestMode) return;
   const revision = accountVersion;
@@ -921,7 +941,7 @@ function loadAccountRole() {
       const allowed = await rpc('trainer_is_admin',{});
       if (revision !== accountVersion) return;
       canViewMetrics = allowed === true;
-      $('nav').hidden = !canViewMetrics;
+      $('nav').hidden = !mayReadMetrics() || !$('home').hidden;
       if (canViewMetrics && location.hash === '#metrics') navigate();
     } catch { /* Keep metrics locked when the role lookup fails. */ }
   },0);
@@ -933,28 +953,26 @@ function showAccount(user) {
   canViewMetrics = false;
   if (guestMode) return;
   accountVersion++;
-  historyRequest++; metricRequest++;
+  historyRequest++;
   historyTopic = ''; repeatRequest = null;
   clearHistory(); renderHistoryStats(null);
   $('history-filters').hidden = true;
   $('history-status').textContent = '';
-  $('rows').replaceChildren(); $('kpis').replaceChildren();
-  $('raw').hidden = true; $('metric-controls').hidden = true; $('metrics-info').textContent = '';
+  clearMetrics();
   cloudDiagnostics.clear();
   clearPractice();
   navigate();
   loadAccountRole();
 }
-function changeGuestMode(next) {
-  if (guestMode === next || authBusy) return;
+function setGuestMode(next) {
+  if (guestMode === next) return;
   guestMode = next;
   accountVersion++;
+  historyRequest++;
+  historyTopic = ''; repeatRequest = null;
+  clearHistory(); renderHistoryStats(null);
+  clearMetrics();
   clearPractice();
-  location.hash = 'practice';
-  navigate();
-  if (next) $('topics').firstElementChild.focus();
-  else if (accountId) loadAccountRole();
-  else $('email').focus();
 }
 let registering = false, authBusy = false, authLoading = false;
 function setAuthMode(createAccount) {
@@ -1102,6 +1120,7 @@ $('logout').onclick = async () => {
     if (error) throw error;
     $('email').value = '';
     showAccount(null);
+    openEntry('home');
   } catch { $('mode').textContent = 'Не удалось выйти. Попробуйте ещё раз.'; }
   finally { $('logout').disabled = false; }
 };
