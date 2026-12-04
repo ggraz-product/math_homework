@@ -88,6 +88,9 @@ th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-spac
 .menu .link[aria-current=page]{background:#eaeffe}
 #login-form input{margin-bottom:13px;width:100%;border:1px solid #aeb8c7;border-radius:14px;padding:10px}
 #login-form .primary{margin:0 0 10px}
+.guest-offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.guest-offer .secondary{width:100%;margin-bottom:8px}
+.guest-offer p{margin-bottom:0}
 #history-page{width:min(100% - 32px,900px)}
 #history-more{margin-top:15px}
 .history-ok{color:var(--ok);font-weight:650}.history-error{color:var(--error);font-weight:650}
@@ -109,6 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <button class="link" id="history-link" type="button" hidden>Моя история</button>
 <button class="link" id="nav" type="button">Метрики</button>
 <button class="link" id="logout" type="button" hidden>Выйти</button>
+<button class="link" id="guest-login" type="button" hidden>Войти</button>
 </nav>
 </div></header>
 <main id="account" hidden>
@@ -124,6 +128,11 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <button class="link" id="auth-mode" type="button">Создать аккаунт</button>
 </form>
 <p class="sm" id="account-status" role="status"></p>
+<button class="link" id="auth-retry" type="button" hidden>Повторить подключение</button>
+<div class="guest-offer">
+<button class="secondary" id="guest-start" type="button">Попробовать без входа</button>
+<p class="sm">В гостевом режиме попытки не сохраняются.</p>
+</div>
 </div></article>
 </main>
 <main id="training">
@@ -201,6 +210,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 </div></article>
 </main>
 <footer id="mode"></footer>
+<script id="guest-fixture" type="application/json">[{"id":"G-TR-01","topic":"тригонометрия","level":"простая","text":"Найдите cos 0°.","answer":1,"explanation":"На единичной окружности точка с углом 0° имеет координаты (1; 0). Косинус равен первой координате, поэтому ответ 1."},{"id":"G-TR-02","topic":"тригонометрия","level":"средняя","text":"Известно, что sin α = 0,6. Найдите cos² α.","answer":0.64,"explanation":"По тождеству sin² α + cos² α = 1 получаем cos² α = 1 − 0,6² = 1 − 0,36 = 0,64."},{"id":"G-TR-03","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения cos(2x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":4,"explanation":"Обозначим t = 2x. На промежутке от 0° включительно до 720° косинус равен нулю при t = 90°, 270°, 450° и 630°. Каждому из этих значений соответствует одно x."},{"id":"G-LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 16.","answer":4,"explanation":"Логарифм показывает, в какую степень надо возвести 2, чтобы получить 16. Поскольку 2⁴ = 16, ответ 4."},{"id":"G-LG-02","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₃(x + 2) = 2.","answer":7,"explanation":"Из определения логарифма x + 2 = 3² = 9, поэтому x = 7. При этом x + 2 > 0, как требует область определения."},{"id":"G-LG-03","topic":"логарифмы","level":"сложная","text":"Найдите сумму решений уравнения (log₂ x)² − 3·log₂ x + 2 = 0.","answer":6,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 2) = 0, откуда t = 1 или t = 2. Решения x = 2 и x = 4 положительны. Их сумма равна 6."},{"id":"G-TX-01","topic":"текстовые задачи","level":"простая","text":"Альбом стоил 300 рублей. Цену снизили на 20%. Сколько рублей стоит альбом?","answer":240,"explanation":"Скидка равна 300 · 0,20 = 60 рублей. Новая цена равна 300 − 60 = 240 рублей."},{"id":"G-TX-02","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста выехали одновременно навстречу друг другу. Между ними 90 км, их скорости 12 и 18 км/ч. Через сколько часов они встретятся?","answer":3,"explanation":"За один час они сближаются на 12 + 18 = 30 км. Время встречи равно 90 / 30 = 3 часа."},{"id":"G-TX-03","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 4 часа. Первый насос в одиночку наполняет его за 6 часов. За сколько часов наполнит бак второй насос?","answer":12,"explanation":"Вместе насосы наполняют 1/4 бака за час. Второй насос наполняет 1/4 − 1/6 = 1/12 бака за час. На весь бак потребуется 12 часов."}]</script>
 <script id="supabase-config" type="application/json">{"url": "https://cphfaofvvothakoctjrg.supabase.co", "publishableKey": "sb_publishable_I2zi6XJ6guGY26nNMPThQw_pR-hvPhL"}</script>
 <script id="fixture" type="application/json">null</script>
 <script>
@@ -210,7 +220,8 @@ const remote = document.body.dataset.online === 'true';
 const cloudConfig = remote ? {} : JSON.parse($('supabase-config').textContent || '{}');
 const cloud = Boolean(cloudConfig.url || cloudConfig.publishableKey);
 const fixture = remote || cloud ? null : JSON.parse($('fixture').textContent);
-let cloudClient = null, accountId = '', accountVersion = 0, canViewMetrics = false;
+const guestTasks = JSON.parse($('guest-fixture').textContent);
+let cloudClient = null, accountId = '', accountVersion = 0, canViewMetrics = false, guestMode = false;
 const topics = [
   ['тригонометрия', 'Тригонометрия', 'синусы, косинусы, углы', '#3b55c9'],
   ['логарифмы', 'Логарифмы', 'свойства и уравнения', '#0b5f63'],
@@ -259,13 +270,29 @@ function summarize(rows) {
     total:entries.length, rows:entries.sort(compareRows).slice(0,200),
   };
 }
+function chooseTask(tasks,{topic,level,previous}) {
+  const candidates = tasks.filter(task => task.topic === topic && task.level === level);
+  return candidates.find(task => task.id !== previous) || candidates[0];
+}
+const guest = {
+  issue(payload) {
+    const task = chooseTask(guestTasks,payload);
+    if (!task) throw Error('Нет задачи для выбранной темы');
+    return {id:task.id,topic:task.topic,level:task.level,text:task.text};
+  },
+  grade({task,raw}) {
+    const value = numeric(raw);
+    if (value === null) return {valid:false};
+    const source = guestTasks.find(item => item.id === task.id);
+    return {valid:true,correct:value === source.answer,explanation:source.explanation};
+  },
+};
 const demo = {
   issue(payload) {
-    const {id,session,topic,level,previous} = payload;
+    const {id,session} = payload;
     const saved = localStorage.getItem(eventPrefix + id + ':issue');
-    const candidates = fixture.tasks.filter(task => task.topic === topic && task.level === level);
     const task = saved ? fixture.tasks.find(item => item.id === JSON.parse(saved)[2]) :
-      candidates.find(item => item.id !== previous) || candidates[0];
+      chooseTask(fixture.tasks,payload);
     if (!task) throw Error('Нет задач для этого уровня');
     localWrite(event(id + ':issue', session, task, types.issue));
     return {id:task.id,topic:task.topic,level:task.level,text:task.text,ticket:{id, session, task:task.id}};
@@ -300,7 +327,7 @@ async function rpc(name, payload) {
   if (error) throw Error(error.message);
   return data;
 }
-const supabase = {
+const cloudApi = {
   issue({id,session,topic,level,previous}) {
     return rpc('trainer_issue',{p_id:id,p_session:session,p_topic:topic,p_level:level,p_previous:previous || null});
   },
@@ -317,9 +344,10 @@ const supabase = {
   metrics() { return rpc('trainer_metrics',{}); },
 };
 function call(method,payload) {
+  if (guestMode) return Promise.resolve().then(() => guest[method](payload));
   if (cloud) {
     if (!accountId) return Promise.reject(Error('Войдите в тренажёр'));
-    return supabase[method](payload);
+    return cloudApi[method](payload);
   }
   if (!remote) return Promise.resolve().then(() => demo[method](payload));
   return new Promise((resolve,reject) => {
@@ -449,7 +477,11 @@ $('answer-form').onsubmit = async input => {
     $('given').textContent = raw;
     $('explanation').textContent = result.explanation;
     step('result'); $('result-title').focus();
-    await saveResult();
+    if (guestMode) {
+      $('retry').hidden = true;
+      $('result-back').className = 'primary';
+      status('Гостевая попытка не сохраняется.');
+    } else await saveResult();
   } catch {
     if (revision !== accountVersion) return;
     if (invalid) { inputError('⚠ Введите число',true); $('answer').focus(); }
@@ -511,7 +543,7 @@ async function sendDiagnostic(payload,key) {
 }
 function flushDiagnostics() {
   if (cloud) {
-    if (accountId) for (const [key,payload] of cloudDiagnostics) void sendDiagnostic(payload,key);
+    if (accountId && !guestMode) for (const [key,payload] of cloudDiagnostics) void sendDiagnostic(payload,key);
     return;
   }
   try {
@@ -529,21 +561,24 @@ $('retry').onclick = async () => {
 window.addEventListener('online',flushDiagnostics);
 flushDiagnostics();
 $('demo-tools').hidden = remote || cloud;
-$('mode').textContent = cloud ? '' : remote ? 'Google Sheets' : 'Локальная демоверсия. Попытки сохраняются в этом браузере.';
+$('demo-tools').hidden = remote || cloud;
 $('access').hidden = !remote;
 function navigate() {
   const page = location.hash.slice(1) || document.body.dataset.view || 'practice';
-  const signedOut = cloud && !accountId;
-  const showHistory = page === 'history' && !signedOut && !remote;
-  const showMetrics = page === 'metrics' && !signedOut && (!cloud || canViewMetrics);
+  const signedOut = cloud && !accountId && !guestMode;
+  const showHistory = page === 'history' && !signedOut && !remote && !guestMode;
+  const showMetrics = page === 'metrics' && !signedOut && !guestMode && (!cloud || canViewMetrics);
   $('account').hidden = !signedOut;
   $('training').hidden = signedOut || showHistory || showMetrics;
   $('metrics').hidden = !showMetrics;
   $('history-page').hidden = !showHistory;
-  $('history-link').hidden = remote || signedOut;
-  $('practice-link').hidden = remote || signedOut;
-  $('nav').hidden = signedOut || (cloud && !canViewMetrics);
-  $('logout').hidden = !cloud || signedOut;
+  $('history-link').hidden = remote || signedOut || guestMode;
+  $('practice-link').hidden = remote || signedOut || guestMode;
+  $('nav').hidden = signedOut || guestMode || (cloud && !canViewMetrics);
+  $('logout').hidden = !cloud || signedOut || guestMode;
+  $('guest-login').hidden = !guestMode;
+  $('mode').textContent = guestMode ? 'Гостевой режим · без истории' : cloud ? '' : remote ? 'Google Sheets' :
+    'Локальная демоверсия. Попытки сохраняются в этом браузере.';
   $('nav').textContent = remote && showMetrics ? 'Тренажёр' : 'Метрики';
   $('practice-link').setAttribute('aria-current',$('training').hidden ? 'false' : 'page');
   $('history-link').setAttribute('aria-current',showHistory ? 'page' : 'false');
@@ -560,6 +595,8 @@ function navigate() {
 $('nav').onclick = () => { location.hash = remote && !$('metrics').hidden ? 'practice' : 'metrics'; };
 $('practice-link').onclick = () => { location.hash = 'practice'; };
 $('history-link').onclick = () => { location.hash = 'history'; };
+$('guest-start').onclick = () => changeGuestMode(true);
+$('guest-login').onclick = () => changeGuestMode(false);
 window.addEventListener('hashchange',navigate);
 $('access').onsubmit = input => {
   input.preventDefault();
@@ -659,26 +696,18 @@ async function loadHistory(replace) {
   } finally { if (request === historyRequest) $('history-more').disabled = false; }
 }
 $('history-more').onclick = () => { void loadHistory(false); };
-function showAccount(user) {
-  const id = user?.id || '';
-  if (accountId === id) return;
-  accountId = id;
-  const revision = ++accountVersion;
-  canViewMetrics = false;
-  historyRequest++; metricRequest++;
-  clearHistory();
-  $('history-status').textContent = '';
-  $('rows').replaceChildren(); $('kpis').replaceChildren();
-  $('raw').hidden = true; $('metric-controls').hidden = true; $('metrics-info').textContent = '';
+function clearPractice() {
   $('answer').value = ''; $('answer').readOnly = false;
   $('given').textContent = ''; $('explanation').textContent = '';
   $('exercise-back').disabled = false; $('result-back').disabled = false;
-  cloudDiagnostics.clear();
   busy = false; previous = ''; session = ''; lastActivity = 0;
   buttonBusy('start',false,'Начать'); buttonBusy('check',false,'Проверить'); reset();
-  navigate();
-  if (id) setTimeout(async () => {
-    if (revision !== accountVersion) return;
+}
+function loadAccountRole() {
+  if (!accountId || guestMode) return;
+  const revision = accountVersion;
+  setTimeout(async () => {
+    if (revision !== accountVersion || guestMode) return;
     try { 
       const allowed = await rpc('trainer_is_admin',{});
       if (revision !== accountVersion) return;
@@ -688,7 +717,35 @@ function showAccount(user) {
     } catch { /* Keep metrics locked when the role lookup fails. */ }
   },0);
 }
-let registering = false, authBusy = false;
+function showAccount(user) {
+  const id = user?.id || '';
+  if (accountId === id) return;
+  accountId = id;
+  canViewMetrics = false;
+  if (guestMode) return;
+  accountVersion++;
+  historyRequest++; metricRequest++;
+  clearHistory();
+  $('history-status').textContent = '';
+  $('rows').replaceChildren(); $('kpis').replaceChildren();
+  $('raw').hidden = true; $('metric-controls').hidden = true; $('metrics-info').textContent = '';
+  cloudDiagnostics.clear();
+  clearPractice();
+  navigate();
+  loadAccountRole();
+}
+function changeGuestMode(next) {
+  if (guestMode === next || authBusy) return;
+  guestMode = next;
+  accountVersion++;
+  clearPractice();
+  location.hash = 'practice';
+  navigate();
+  if (next) $('topics').firstElementChild.focus();
+  else if (accountId) loadAccountRole();
+  else $('email').focus();
+}
+let registering = false, authBusy = false, authLoading = false;
 function setAuthMode(createAccount) {
   registering = createAccount;
   $('account-title').textContent = registering ? 'Создать аккаунт' : 'Вход в тренажёр';
@@ -699,39 +756,73 @@ function setAuthMode(createAccount) {
   $('password').minLength = registering ? 8 : 0;
   $('login-button').textContent = registering ? 'Зарегистрироваться' : 'Войти';
   $('auth-mode').textContent = registering ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
-  $('account-status').textContent = '';
+  if (cloudClient) $('account-status').textContent = '';
 }
 $('auth-mode').onclick = () => {
   if (!authBusy) setAuthMode(!registering);
 };
+function loadScript(src) {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    let timer;
+    function finish(loaded) {
+      clearTimeout(timer);
+      if (loaded && typeof window.supabase?.createClient === 'function') resolve();
+      else { script.remove(); reject(Error('Не удалось загрузить Supabase SDK')); }
+    }
+    timer = setTimeout(() => finish(false),7000);
+    script.src = src;
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    document.head.append(script);
+  });
+}
+async function loadAuthSdk() {
+  if (typeof window.supabase?.createClient === 'function') return;
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); }
+  catch { await loadScript('https://unpkg.com/@supabase/supabase-js@2'); }
+}
 async function startCloud() {
+  if (authLoading || cloudClient) return;
+  authLoading = true;
+  $('login-form').hidden = false;
+  $('login-button').disabled = true;
+  $('auth-retry').hidden = true;
   $('account-status').textContent = 'Подключаем вход…';
   try {
     const url = new URL(cloudConfig.url);
     if (url.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
         url.username || url.password || url.port || url.search || url.hash || url.pathname !== '/' ||
         !/^sb_publishable_[A-Za-z0-9_-]+$/.test(cloudConfig.publishableKey)) throw Error('Invalid public configuration');
-    await new Promise((resolve,reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-      script.onload = resolve; script.onerror = reject; document.head.append(script);
+    await loadAuthSdk();
+    cloudClient = window.supabase.createClient(url.origin,cloudConfig.publishableKey,{auth:{detectSessionInUrl:false}});
+  } catch {
+    $('account-status').textContent = 'Не удалось подключить вход. Повтори попытку или начни без аккаунта.';
+    $('auth-retry').hidden = false;
+  } finally { authLoading = false; }
+  if (!cloudClient) return;
+  $('login-button').disabled = false;
+  $('account-status').textContent = '';
+  try {
+    let sessionObserved = false;
+    cloudClient.auth.onAuthStateChange((_event,session) => {
+      sessionObserved = true;
+      showAccount(session?.user);
     });
-    cloudClient = window.supabase.createClient(url.origin,cloudConfig.publishableKey);
     const {data,error} = await cloudClient.auth.getSession();
     if (error) throw error;
-    $('account-status').textContent = '';
-    $('login-form').hidden = false;
-    showAccount(data.session?.user);
-    cloudClient.auth.onAuthStateChange((_event,session) => showAccount(session?.user));
+    if (!sessionObserved && !authBusy) showAccount(data.session?.user);
   } catch {
-    $('account-status').textContent = 'Вход пока недоступен. Проверьте подключение и настройки проекта.';
+    if (!accountId && !authBusy) $('account-status').textContent = 'Не удалось восстановить сессию. Попробуй войти снова.';
   }
 }
+$('auth-retry').onclick = () => { void startCloud(); };
 $('login-form').onsubmit = async input => {
   input.preventDefault();
   if (authBusy || !cloudClient) return;
   authBusy = true;
   $('auth-mode').disabled = true;
+  $('guest-start').disabled = true;
   buttonBusy('login-button',true,registering ? 'Создаём аккаунт…' : 'Входим…');
   $('account-status').textContent = '';
   const email = $('email').value.trim();
@@ -768,6 +859,7 @@ $('login-form').onsubmit = async input => {
   } finally {
     authBusy = false;
     $('auth-mode').disabled = false;
+    $('guest-start').disabled = false;
     buttonBusy('login-button',false,registering ? 'Зарегистрироваться' : 'Войти');
   }
 };
@@ -776,7 +868,6 @@ $('logout').onclick = async () => {
   try {
     const {error} = await cloudClient.auth.signOut({scope:'local'});
     if (error) throw error;
-    $('mode').textContent = '';
     $('email').value = '';
     showAccount(null);
   } catch { $('mode').textContent = 'Не удалось выйти. Попробуйте ещё раз.'; }
