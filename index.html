@@ -67,6 +67,8 @@ form .primary{margin-top:15px}
 .explain{white-space:pre-wrap;overflow-wrap:anywhere}
 .save{margin:20px 0 13px}
 .save p{margin:0 0 4px}
+.result-actions{display:grid;gap:8px}
+.result-actions .link{justify-self:center}
 .sm{font-size:14px;color:var(--muted)}
 .spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid #ffffff70;border-right-color:white;border-radius:50%;vertical-align:-2px;animation:rotate .7s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
@@ -177,8 +179,12 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 <p class="verdict" id="verdict"></p>
 <h2>Разбор</h2><p class="explain" id="explanation"></p>
 <div class="save" id="save-status" role="status"></div>
+<div class="result-actions">
 <button class="primary" id="retry" type="button" hidden>Попробуйте ещё раз</button>
-<button class="primary" id="result-back" type="button">Вернуться к выбору</button>
+<button class="primary" id="next-task" type="button">Следующая задача</button>
+<button class="link" id="result-back" type="button">К выбору темы и сложности</button>
+</div>
+<p class="error" id="next-error" role="status"></p>
 </section>
 </div>
 </article>
@@ -217,7 +223,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
 </div></article>
 </main>
 <footer id="mode"></footer>
-<script id="guest-fixture" type="application/json">[{"id":"G-TR-01","topic":"тригонометрия","level":"простая","text":"Найдите cos 0°.","answer":1,"explanation":"На единичной окружности точка с углом 0° имеет координаты (1; 0). Косинус равен первой координате, поэтому ответ 1."},{"id":"G-TR-02","topic":"тригонометрия","level":"средняя","text":"Известно, что sin α = 0,6. Найдите cos² α.","answer":0.64,"explanation":"По тождеству sin² α + cos² α = 1 получаем cos² α = 1 − 0,6² = 1 − 0,36 = 0,64."},{"id":"G-TR-03","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения cos(2x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":4,"explanation":"Обозначим t = 2x. На промежутке от 0° включительно до 720° косинус равен нулю при t = 90°, 270°, 450° и 630°. Каждому из этих значений соответствует одно x."},{"id":"G-LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 16.","answer":4,"explanation":"Логарифм показывает, в какую степень надо возвести 2, чтобы получить 16. Поскольку 2⁴ = 16, ответ 4."},{"id":"G-LG-02","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₃(x + 2) = 2.","answer":7,"explanation":"Из определения логарифма x + 2 = 3² = 9, поэтому x = 7. При этом x + 2 > 0, как требует область определения."},{"id":"G-LG-03","topic":"логарифмы","level":"сложная","text":"Найдите сумму решений уравнения (log₂ x)² − 3·log₂ x + 2 = 0.","answer":6,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 2) = 0, откуда t = 1 или t = 2. Решения x = 2 и x = 4 положительны. Их сумма равна 6."},{"id":"G-TX-01","topic":"текстовые задачи","level":"простая","text":"Альбом стоил 300 рублей. Цену снизили на 20%. Сколько рублей стоит альбом?","answer":240,"explanation":"Скидка равна 300 · 0,20 = 60 рублей. Новая цена равна 300 − 60 = 240 рублей."},{"id":"G-TX-02","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста выехали одновременно навстречу друг другу. Между ними 90 км, их скорости 12 и 18 км/ч. Через сколько часов они встретятся?","answer":3,"explanation":"За один час они сближаются на 12 + 18 = 30 км. Время встречи равно 90 / 30 = 3 часа."},{"id":"G-TX-03","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 4 часа. Первый насос в одиночку наполняет его за 6 часов. За сколько часов наполнит бак второй насос?","answer":12,"explanation":"Вместе насосы наполняют 1/4 бака за час. Второй насос наполняет 1/4 − 1/6 = 1/12 бака за час. На весь бак потребуется 12 часов."}]</script>
+<script id="guest-fixture" type="application/json">[{"id":"G-TR-01","topic":"тригонометрия","level":"простая","text":"Найдите cos 0°.","answer":1,"explanation":"На единичной окружности точка с углом 0° имеет координаты (1; 0). Косинус равен первой координате, поэтому ответ 1."},{"id":"G-TR-02","topic":"тригонометрия","level":"средняя","text":"Известно, что sin α = 0,6. Найдите cos² α.","answer":0.64,"explanation":"По тождеству sin² α + cos² α = 1 получаем cos² α = 1 − 0,6² = 1 − 0,36 = 0,64."},{"id":"G-TR-03","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения cos(2x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":4,"explanation":"Обозначим t = 2x. На промежутке от 0° включительно до 720° косинус равен нулю при t = 90°, 270°, 450° и 630°. Каждому из этих значений соответствует одно x."},{"id":"G-LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 16.","answer":4,"explanation":"Логарифм показывает, в какую степень надо возвести 2, чтобы получить 16. Поскольку 2⁴ = 16, ответ 4."},{"id":"G-LG-02","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₃(x + 2) = 2.","answer":7,"explanation":"Из определения логарифма x + 2 = 3² = 9, поэтому x = 7. При этом x + 2 > 0, как требует область определения."},{"id":"G-LG-03","topic":"логарифмы","level":"сложная","text":"Найдите сумму решений уравнения (log₂ x)² − 3·log₂ x + 2 = 0.","answer":6,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 2) = 0, откуда t = 1 или t = 2. Решения x = 2 и x = 4 положительны. Их сумма равна 6."},{"id":"G-TX-01","topic":"текстовые задачи","level":"простая","text":"Альбом стоил 300 рублей. Цену снизили на 20%. Сколько рублей стоит альбом?","answer":240,"explanation":"Скидка равна 300 · 0,20 = 60 рублей. Новая цена равна 300 − 60 = 240 рублей."},{"id":"G-TX-02","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста выехали одновременно навстречу друг другу. Между ними 90 км, их скорости 12 и 18 км/ч. Через сколько часов они встретятся?","answer":3,"explanation":"За один час они сближаются на 12 + 18 = 30 км. Время встречи равно 90 / 30 = 3 часа."},{"id":"G-TX-03","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 4 часа. Первый насос в одиночку наполняет его за 6 часов. За сколько часов наполнит бак второй насос?","answer":12,"explanation":"Вместе насосы наполняют 1/4 бака за час. Второй насос наполняет 1/4 − 1/6 = 1/12 бака за час. На весь бак потребуется 12 часов."},{"id":"G-TR-04","topic":"тригонометрия","level":"простая","text":"Найдите sin 90°.","answer":1,"explanation":"На единичной окружности точка с углом 90° имеет координаты (0; 1). Синус равен второй координате, поэтому ответ 1."},{"id":"G-TR-05","topic":"тригонометрия","level":"средняя","text":"Известно, что cos α = 0,5. Найдите sin² α.","answer":0.75,"explanation":"По тождеству sin² α + cos² α = 1 получаем sin² α = 1 − 0,5² = 1 − 0,25 = 0,75."},{"id":"G-TR-06","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения sin(3x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":6,"explanation":"Обозначим t = 3x. Тогда 0° ≤ t \u003c 1080°. Синус равен нулю через каждые 180°. На этом промежутке подходят 0°, 180°, 360°, 540°, 720° и 900°. Каждому значению t соответствует одно x."},{"id":"G-LG-04","topic":"логарифмы","level":"простая","text":"Вычислите log₃ 81.","answer":4,"explanation":"Поскольку 3⁴ = 81, логарифм числа 81 по основанию 3 равен 4."},{"id":"G-LG-05","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₄(x − 1) = 2.","answer":17,"explanation":"Из определения логарифма x − 1 = 4² = 16, поэтому x = 17. Аргумент логарифма положителен."},{"id":"G-LG-06","topic":"логарифмы","level":"сложная","text":"Найдите произведение решений уравнения (log₂ x)² − 4·log₂ x + 3 = 0.","answer":16,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 3) = 0, откуда t = 1 или t = 3. Значит, x = 2 или x = 8. Их произведение равно 16."},{"id":"G-TX-04","topic":"текстовые задачи","level":"простая","text":"Блокнот стоил 120 рублей. Цену повысили на 25%. Сколько рублей стоит блокнот после повышения?","answer":150,"explanation":"Повышение составляет 120 · 0,25 = 30 рублей. Новая цена равна 120 + 30 = 150 рублей."},{"id":"G-TX-05","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста одновременно выехали навстречу друг другу. Расстояние между ними 84 км, скорости 11 и 10 км/ч. Через сколько часов они встретятся?","answer":4,"explanation":"Скорость сближения равна 11 + 10 = 21 км/ч. Время встречи равно 84 / 21 = 4 часа."},{"id":"G-TX-06","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 3 часа. Первый насос в одиночку наполняет его за 5 часов. За сколько часов наполнит бак второй насос?","answer":7.5,"explanation":"Вместе насосы наполняют 1/3 бака за час. Второй насос наполняет 1/3 − 1/5 = 2/15 бака за час. На весь бак ему потребуется 15/2 = 7,5 часа."}]</script>
 <script id="supabase-config" type="application/json">{"url": "https://cphfaofvvothakoctjrg.supabase.co", "publishableKey": "sb_publishable_I2zi6XJ6guGY26nNMPThQw_pR-hvPhL"}</script>
 <script id="fixture" type="application/json">null</script>
 <script>
@@ -431,11 +437,20 @@ function context(name) {
   $(name+'-tag').textContent = style[1]+' · '+task.level;
   $(name+'-text').textContent = task.text;
 }
-$('start').onclick = async () => {
+function disableResultActions(disabled) {
+  for (const id of ['next-task','retry','result-back']) $(id).disabled = disabled;
+}
+async function loadTask(fromResult) {
   if (busy || !topic || !level) return;
   const revision = accountVersion;
-  busy = true; renderSelection(); buttonBusy('start',true,'Загружаем задачу…');
-  $('issue-error').textContent = '';
+  const control = fromResult ? 'next-task' : 'start';
+  const label = fromResult ? 'Следующая задача' : 'Начать';
+  const error = $(fromResult ? 'next-error' : 'issue-error');
+  busy = true;
+  renderSelection();
+  if (fromResult) disableResultActions(true);
+  buttonBusy(control,true,'Загружаем задачу…');
+  error.textContent = '';
   try {
     if (!selectionId) {
       selectionId = uid();
@@ -445,16 +460,23 @@ $('start').onclick = async () => {
     if (revision !== accountVersion) return;
     task = issued;
     previous = task.id;
+    selectionId = '';
+    result = null; raw = '';
     context('exercise'); $('answer').value = ''; inputError('');
     step('exercise'); $('answer').focus();
   } catch {
-    if (revision === accountVersion) $('issue-error').textContent = 'Не удалось загрузить задачу. Попробуйте ещё раз.';
+    if (revision === accountVersion) error.textContent = 'Не удалось загрузить задачу. Попробуйте ещё раз.';
   } finally {
     if (revision === accountVersion) {
-      busy = false; buttonBusy('start',false,'Начать'); renderSelection();
+      busy = false;
+      if (fromResult) disableResultActions(false);
+      buttonBusy(control,false,label);
+      renderSelection();
     }
   }
-};
+}
+$('start').onclick = () => loadTask(false);
+$('next-task').onclick = () => loadTask(true);
 function inputError(message, invalid = false) {
   $('answer-error').textContent = message;
   $('answer').setAttribute('aria-invalid',invalid);
@@ -483,10 +505,11 @@ $('answer-form').onsubmit = async input => {
     context('result'); paintVerdict(result.correct);
     $('given').textContent = raw;
     $('explanation').textContent = result.explanation;
+    $('next-error').textContent = '';
     step('result'); $('result-title').focus();
     if (guestMode) {
       $('retry').hidden = true;
-      $('result-back').className = 'primary';
+      $('next-task').className = 'primary';
       status('Гостевая попытка не сохраняется.');
     } else await saveResult();
   } catch {
@@ -519,8 +542,9 @@ function status(text, note = '') {
 async function saveResult() {
   const revision = accountVersion;
   status('Сохраняем прогресс…');
-  $('retry').hidden = true; $('result-back').disabled = true;
-  $('result-back').className = 'primary';
+  $('retry').hidden = true;
+  disableResultActions(true);
+  $('next-task').className = 'primary';
   const payload = {task,result};
   try {
     const receipt = await call('save',payload);
@@ -530,7 +554,7 @@ async function saveResult() {
   } catch {
     if (revision !== accountVersion) return;
     status('Не удалось сохранить. Попробуйте ещё раз', 'Ответ проверен, но запись пока не подтверждена.');
-    $('retry').hidden = false; $('result-back').className = 'link back';
+    $('retry').hidden = false; $('next-task').className = 'secondary';
     let key;
     try {
       key = pendingPrefix + (typeof task.ticket === 'string' ? task.ticket.split('.')[1] : task.ticket.id);
@@ -538,7 +562,7 @@ async function saveResult() {
       else localStorage.setItem(key, JSON.stringify(payload));
     } catch { /* Continue with a direct diagnostic write if browser storage is unavailable. */ }
     void sendDiagnostic(payload,key);
-  } finally { if (revision === accountVersion) $('result-back').disabled = false; }
+  } finally { if (revision === accountVersion) disableResultActions(false); }
 }
 const cloudDiagnostics = new Map();
 async function sendDiagnostic(payload,key) {
@@ -706,9 +730,10 @@ $('history-more').onclick = () => { void loadHistory(false); };
 function clearPractice() {
   $('answer').value = ''; $('answer').readOnly = false;
   $('given').textContent = ''; $('explanation').textContent = '';
-  $('exercise-back').disabled = false; $('result-back').disabled = false;
+  $('exercise-back').disabled = false; disableResultActions(false);
   busy = false; previous = ''; session = ''; lastActivity = 0;
-  buttonBusy('start',false,'Начать'); buttonBusy('check',false,'Проверить'); reset();
+  buttonBusy('start',false,'Начать'); buttonBusy('check',false,'Проверить');
+  buttonBusy('next-task',false,'Следующая задача'); reset();
 }
 function loadAccountRole() {
   if (!accountId || guestMode) return;
@@ -877,8 +902,8 @@ $('login-form').onsubmit = async input => {
         signup_disabled:'Регистрация пока закрыта. Обратись к организатору.',
         email_provider_disabled:'Регистрация по почте пока отключена. Обратись к организатору.',
         weak_password:'Придумай более надёжный пароль.',
-        over_email_send_rate_limit:'Слишком много запросов на отправку письма. Попробуй чуть позже.',
-        email_address_not_authorized:'Сервис не смог отправить письмо на этот адрес. Обратись к организатору.',
+        over_email_send_rate_limit:'Supabase пытается отправить письмо. Для регистрации без письма организатору нужно выключить Confirm email.',
+        email_address_not_authorized:'Supabase отклонил отправку письма. Для регистрации без письма организатору нужно выключить Confirm email.',
         user_already_exists:'Аккаунт с этой почтой уже есть. Перейди ко входу.',
       };
       message = messages[error.code] || 'Создать аккаунт не удалось. Проверь данные и попробуй ещё раз.';
