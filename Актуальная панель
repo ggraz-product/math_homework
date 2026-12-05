@@ -1,0 +1,1429 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр по математике</title>
+<style>
+:root{color-scheme:light;--ink:#1b202a;--muted:#5a6472;--line:#e4e8f0;--panel:#f5f7fa;--blue:#2447e8;--ok:#1e7a46;--error:#b33730}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f6fb;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{border-bottom:1px solid var(--line);background:#fff}
+.bar{max-width:1040px;margin:auto;padding:12px 24px;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:750;display:flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:11px;background:var(--blue);color:white;font-weight:650;font-size:23px}
+main{width:min(100% - 32px,620px);margin:38px auto 28px}
+.surface{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.inner{padding:30px}
+#stripe{height:4px;background:var(--topic)}
+h1{font-size:clamp(28px,6vw,41px);letter-spacing:-.04em;line-height:1.08;margin:0 0 20px}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 12px}
+.mentor{display:flex;align-items:center;gap:12px;margin:0 0 24px}
+.avatar{display:grid;place-items:center;flex:0 0 43px;height:43px;border-radius:50%;background:#eaeffe;font-size:24px}
+.bubble{margin:0;background:var(--panel);border-radius:6px 15px 15px;padding:10px 13px}
+.bubble.ok{color:var(--ok);background:#eaf4ee}.bubble.err{color:var(--error);background:#fbebe9}
+.group{margin:0 0 19px;padding:0;border:0;min-width:0}
+.group legend{font-weight:680;margin:0 0 8px;padding:0}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.topic{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 40px 12px 12px;min-height:77px;color:var(--ink)}
+.topic:last-child{grid-column:span 2}
+.topic strong,.topic small{display:block;overflow-wrap:anywhere}
+.topic strong{font-size:16px}.topic small{font-size:14px;color:var(--muted);margin-top:3px}
+.topic[aria-pressed=true]{border-color:var(--blue);background:#f7f9ff}
+.dot{position:absolute;right:11px;top:13px;width:22px;height:22px;border-radius:12px;background:var(--topic);color:white;display:grid;place-items:center;font-size:14px;opacity:.46}
+.topic[aria-pressed=true] .dot{opacity:1}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--panel);padding:4px;border-radius:14px}
+.levels button{border:1px solid transparent;border-radius:11px;background:transparent;color:var(--ink);font-size:14px;padding:3px}
+.levels button[aria-pressed=true]{border-color:#dbe1ec;background:white;font-weight:700}
+.levels button:disabled{color:#697383}
+.primary,.secondary,.link{border-radius:14px;padding:9px 14px;font-weight:650}
+.primary{background:var(--blue);color:white;border:1px solid transparent;width:100%;min-height:50px}
+.primary:disabled{background:#d6dce8;color:#475266}.primary[aria-busy=true]{background:#3857d4;color:white}
+.secondary{background:white;border:1px solid var(--line);color:var(--ink)}
+.link{background:transparent;color:var(--blue);border:1px solid transparent}
+.link:disabled{color:var(--muted)}
+.back{display:block;margin:8px auto 0}
+.hint,.status{font-size:14px;color:var(--muted)}
+.hint{text-align:center;margin:8px 0 0}
+.tag{display:inline-block;background:var(--topic);color:white;border-radius:20px;padding:4px 11px;font-size:14px}
+.context{margin-bottom:13px}
+.question{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px;margin:0 0 20px;font-size:clamp(17px,3vw,23px);line-height:1.5}
+label{display:block;font-weight:640;margin:0 0 7px}
+#answer,.response,.access input{width:100%;border:1px solid #aeb8c7;border-radius:16px;padding:10px;color:var(--ink);background:white}
+#answer,.response{text-align:center;font-size:32px;font-variant-numeric:tabular-nums;font-weight:620;min-height:57px;overflow-wrap:anywhere}
+.response{white-space:pre-wrap;margin:0 0 15px}
+#answer::placeholder{font-size:17px;font-weight:450;color:#697383}
+#answer[aria-invalid=true]{border-color:var(--error);background:#fff8f8}
+.error{color:var(--error);margin:6px 0 0}
+.error:empty{margin:0}
+form .primary{margin-top:15px}
+.verdict{font-weight:750;font-size:22px;margin-bottom:12px}.verdict.ok{color:var(--ok)}.verdict.err{color:var(--error)}
+.explain{white-space:pre-wrap;overflow-wrap:anywhere}
+.save{margin:20px 0 13px}
+.save p{margin:0 0 4px}
+.result-actions{display:grid;gap:8px}
+.result-actions .link{justify-self:center}
+.sm{font-size:14px;color:var(--muted)}
+.spinner{display:inline-block;width:15px;height:15px;margin-right:8px;border:2px solid #ffffff70;border-right-color:white;border-radius:50%;vertical-align:-2px;animation:rotate .7s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+#metrics{width:min(100% - 32px,980px)}
+.metrics-toolbar,.access{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.metrics-toolbar .sm{margin:0 0 10px}
+.access div{flex:1 1 200px}
+.access input{min-height:44px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:13px}
+.kpi strong{display:block;font-size:26px;margin:1px 0 4px}
+.kpi small{display:block;color:var(--muted);font-size:14px}
+.metric-section{margin-top:24px}
+.metric-section h2{margin-bottom:5px}
+.metric-section .sm{margin-bottom:10px}
+.metric-empty{padding:14px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.metric-table th,.metric-table td{white-space:normal}
+.metric-table td:nth-child(n+2),.metric-table th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.metric-note{padding:10px 12px;border-radius:12px;background:var(--panel)}
+.metric-filters{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.metric-filters div{flex:1 1 190px}
+.metric-filters select{width:100%;min-height:44px;padding:8px 10px;border:1px solid #aeb8c7;border-radius:12px;background:#fff;color:var(--ink)}
+.metric-filters select:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.metric-time-value{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.table-region{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.raw{margin-top:19px}
+.menu{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px}
+.menu .link[aria-current=page]{background:#eaeffe}
+#login-form input{margin-bottom:13px;width:100%;border:1px solid #aeb8c7;border-radius:14px;padding:10px}
+#login-form #email{margin-bottom:0}
+#login-form #email[aria-invalid=true]{border-color:var(--error);background:#fff8f8}
+#login-form #email[aria-invalid=true]:focus-visible{outline-color:var(--error)}
+.email-field{margin-bottom:13px}
+#login-form .primary{margin:0 0 10px}
+.guest-offer{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.guest-offer .secondary{width:100%;margin-bottom:8px}
+.guest-offer p{margin-bottom:0}
+.entry-actions{display:grid;gap:8px;margin:18px 0 8px}
+#history-page{width:min(100% - 32px,900px)}
+#history-more{margin-top:15px}
+.history-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.history-card{border:1px solid var(--line);border-radius:16px;padding:12px;min-width:0}
+.history-card h3{margin:0 0 6px;font-size:16px}
+.history-card progress{display:block;width:100%;height:9px;margin:8px 0;accent-color:var(--blue)}
+.history-card ul{margin:0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.history-card li{padding-top:4px}
+.history-insights{margin:12px 0 21px}
+.history-filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.history-filters button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f7f9ff}
+.history-group + .history-group{margin-top:18px}
+.history-group h3{margin:0 0 5px}
+.history-task{padding-inline:6px}
+.history-ok{color:var(--ok);font-weight:650}.history-error{color:var(--error);font-weight:650}
+summary{cursor:pointer;color:var(--blue);font-weight:650;padding:9px 0}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:0 16px 20px}
+.demo{border:1px solid var(--line);padding:10px;margin-top:12px;border-radius:14px;text-align:left}
+.demo input{width:17px;height:17px;vertical-align:-3px}
+.demo label{font-weight:450;margin:0}
+@media(max-width:495px){.bar{padding:8px 16px}.inner{padding:19px 15px}main{margin-top:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:495px){.bar{flex-wrap:wrap}.menu{justify-content:flex-start}.menu .link{padding-inline:8px}}
+@media(max-width:640px){.history-kpis{grid-template-columns:1fr}}
+@media(max-width:365px){.topics{grid-template-columns:1fr}.topic:last-child{grid-column:auto}.levels button{font-size:13px}.bar .brand{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+<div class="brand"><span class="mark" aria-hidden="true">∑</span> Тренажёр по математике</div>
+<nav class="menu" aria-label="Разделы">
+<button class="link" id="practice-link" type="button" hidden>Тренировка</button>
+<button class="link" id="history-link" type="button" hidden>Моя история</button>
+<button class="link" id="nav" type="button" hidden>Метрики</button>
+<button class="link" id="logout" type="button" hidden>Выйти</button>
+<button class="link" id="guest-login" type="button" hidden>Войти</button>
+<button class="link" id="guest-home" type="button" hidden>На главную</button>
+</nav>
+</div></header>
+<main id="home" hidden>
+<article class="surface"><div class="inner">
+<h1 id="home-title" tabindex="-1">Практика по математике</h1>
+<p>Выбери тему и уровень, решай задачи и смотри разбор.</p>
+<div class="entry-actions">
+<button class="primary" id="home-login" type="button">Войти</button>
+<button class="secondary" id="home-guest" type="button">Попробовать без входа</button>
+</div>
+<p class="sm">В гостевом режиме попытки не сохраняются.</p>
+</div></article>
+</main>
+<main id="account" hidden>
+<article class="surface"><div class="inner">
+<h1 id="account-title">Вход в тренажёр</h1>
+<p id="account-intro">Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.</p>
+<form id="login-form" novalidate hidden>
+<div class="email-field">
+<label for="email">Почта</label>
+<input id="email" type="email" autocomplete="username" maxlength="254" aria-describedby="email-error" required>
+<p id="email-error" class="error" aria-live="polite"></p>
+</div>
+<label for="password">Пароль</label>
+<input id="password" type="password" autocomplete="current-password" maxlength="128" required>
+<button class="primary" id="login-button" type="submit">Войти</button>
+<button class="link" id="auth-mode" type="button">Создать аккаунт</button>
+</form>
+<p class="sm" id="account-status" role="status"></p>
+<button class="link" id="auth-retry" type="button" hidden>Повторить подключение</button>
+<div class="guest-offer">
+<button class="secondary" id="guest-start" type="button">Попробовать без входа</button>
+<p class="sm">В гостевом режиме попытки не сохраняются.</p>
+</div>
+<button class="link back" id="account-home" type="button">На главную</button>
+</div></article>
+</main>
+<main id="training" hidden>
+<article class="surface">
+<div id="stripe" hidden></div>
+<div class="inner">
+<section id="choose" aria-labelledby="choose-title">
+<h1 id="choose-title">Практика по математике</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble">Привет! Выбери тему и уровень — начнём.</p></div>
+<fieldset class="group"><legend>Тема</legend><div class="topics" id="topics"></div></fieldset>
+<fieldset class="group" id="level-group" disabled><legend>Уровень</legend><div class="levels" id="levels"></div></fieldset>
+<button class="primary" id="start" type="button" disabled>Начать</button>
+<p class="hint" id="helper" aria-live="polite">Выбери тему, чтобы продолжить</p>
+<p class="error" id="issue-error" role="status"></p>
+</section>
+<section id="exercise" aria-labelledby="exercise-title" hidden>
+<h1 id="exercise-title">Задача</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble">Внимательно прочитай задачу.</p></div>
+<div class="context"><span class="tag" id="exercise-tag"></span></div>
+<p class="question" id="exercise-text"></p>
+<form id="answer-form" novalidate>
+<label for="answer">Ответ</label>
+<input id="answer" placeholder="Введите ответ" inputmode="decimal" autocomplete="off" maxlength="80" aria-describedby="answer-error">
+<p id="answer-error" class="error" aria-live="polite"></p>
+<button class="primary" id="check" type="submit">Проверить</button>
+</form>
+<button class="link back" type="button" id="exercise-back">Вернуться к выбору</button>
+</section>
+<section id="result" aria-labelledby="result-title" hidden>
+<h1 id="result-title" tabindex="-1">Результат</h1>
+<div class="mentor"><span class="avatar" aria-hidden="true">🐶</span><p class="bubble" id="reaction"></p></div>
+<div class="context"><span class="tag" id="result-tag"></span></div>
+<p class="question" id="result-text"></p>
+<p><strong>Ваш ответ</strong></p><p class="response" id="given"></p>
+<p class="verdict" id="verdict"></p>
+<h2>Разбор</h2><p class="explain" id="explanation"></p>
+<div class="save" id="save-status" role="status"></div>
+<div class="result-actions">
+<button class="primary" id="retry" type="button" hidden>Попробуйте ещё раз</button>
+<button class="primary" id="next-task" type="button">Следующая задача</button>
+<button class="link" id="result-back" type="button">К выбору темы и сложности</button>
+</div>
+<p class="error" id="next-error" role="status"></p>
+</section>
+</div>
+</article>
+<details class="demo" id="demo-tools" hidden><summary>Проверка сохранения</summary>
+<label><input type="checkbox" id="fail-once"> Имитировать сбой при следующей записи ответа</label>
+</details>
+</main>
+<main id="metrics" hidden>
+<article class="surface"><div class="inner">
+<h1 id="metrics-title" tabindex="-1">Метрики тренажёра</h1>
+<form class="access" id="access" hidden>
+<div><label for="key">Код доступа к метрикам</label><input id="key" type="password" maxlength="160" autocomplete="off" required></div>
+<button class="secondary" type="submit">Открыть панель</button>
+</form>
+<div class="metrics-toolbar" id="metric-controls" hidden>
+<button class="secondary" id="refresh" type="button">Обновить</button>
+<span class="sm" id="metrics-source"></span>
+</div>
+<p id="metrics-info" class="sm" role="status"></p>
+<div class="kpis" id="kpis"></div>
+<div id="metric-detail" hidden>
+<section class="metric-section" aria-labelledby="topic-metrics-title">
+<h2 id="topic-metrics-title">Освоение тем</h2>
+<p class="sm">Доля верных среди сохранённых ответов по теме, включая повторные попытки.</p>
+<div id="topic-metrics"></div>
+</section>
+<section class="metric-section" aria-labelledby="daily-metrics-title">
+<h2 id="daily-metrics-title">Активность по дням</h2>
+<p class="sm">Число сохранённых ответов за день по времени UTC. Повторный ответ считается отдельным решением.</p>
+<div id="daily-metrics"></div>
+</section>
+<section class="metric-section" aria-labelledby="loss-metrics-title">
+<h2 id="loss-metrics-title">Точки потери</h2>
+<p class="sm">Доля сессий с ошибкой ввода или зарегистрированным сбоем сохранения среди сессий с выдачей задачи.</p>
+<div id="loss-metrics"></div>
+</section>
+<section class="metric-section" aria-labelledby="duration-metrics-title">
+<h2 id="duration-metrics-title">Среднее время правильного выполнения</h2>
+<p class="sm">От выдачи задачи до первого сохранённого правильного ответа на неё.</p>
+<div class="metric-filters">
+<div><label for="duration-window">Задачи</label><select id="duration-window">
+<option value="all">Все правильно решённые</option>
+<option value="last5">Последние 5 задач</option>
+</select></div>
+<div><label for="duration-topic">Тема</label><select id="duration-topic">
+<option value="">Все темы</option>
+<option value="тригонометрия">Тригонометрия</option>
+<option value="логарифмы">Логарифмы</option>
+<option value="текстовые задачи">Текстовые задачи</option>
+</select></div>
+</div>
+<div id="duration-metrics" role="status" aria-live="polite"></div>
+</section>
+</div>
+<details class="raw" id="raw" hidden><summary>Исходные записи</summary>
+<div class="table-region" tabindex="0" role="region" aria-label="Исходные записи"><table>
+<thead><tr><th>Время (UTC)</th><th>ID события</th><th>Задача</th><th>Событие</th><th>Ответ</th><th>Результат</th><th>Сессия</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</details>
+</div></article>
+</main>
+<main id="history-page" hidden>
+<article class="surface"><div class="inner">
+<h1 id="history-title" tabindex="-1">Моя история</h1>
+<section id="history-stats" aria-labelledby="history-stats-title" hidden>
+<h2 id="history-stats-title">Точность по темам и сложности</h2>
+<p class="sm">Доля верных среди всех сохранённых ответов, включая повторные попытки.</p>
+<div class="history-kpis" id="history-kpis"></div>
+<p class="history-insights" id="history-insights"></p>
+</section>
+<h2>Попытки</h2>
+<div class="history-filters" id="history-filters" role="group" aria-label="Тема попытки" hidden></div>
+<p id="history-status" class="sm" role="status"></p>
+<p id="repeat-status" class="error" role="status"></p>
+<div id="history-groups" hidden></div>
+<button class="secondary" id="history-more" type="button" hidden>Показать ещё</button>
+</div></article>
+</main>
+<footer id="mode"></footer>
+<script id="guest-fixture" type="application/json">[{"id":"G-TR-01","topic":"тригонометрия","level":"простая","text":"Найдите cos 0°.","answer":1,"explanation":"На единичной окружности точка с углом 0° имеет координаты (1; 0). Косинус равен первой координате, поэтому ответ 1."},{"id":"G-TR-02","topic":"тригонометрия","level":"средняя","text":"Известно, что sin α = 0,6. Найдите cos² α.","answer":0.64,"explanation":"По тождеству sin² α + cos² α = 1 получаем cos² α = 1 − 0,6² = 1 − 0,36 = 0,64."},{"id":"G-TR-03","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения cos(2x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":4,"explanation":"Обозначим t = 2x. На промежутке от 0° включительно до 720° косинус равен нулю при t = 90°, 270°, 450° и 630°. Каждому из этих значений соответствует одно x."},{"id":"G-LG-01","topic":"логарифмы","level":"простая","text":"Вычислите log₂ 16.","answer":4,"explanation":"Логарифм показывает, в какую степень надо возвести 2, чтобы получить 16. Поскольку 2⁴ = 16, ответ 4."},{"id":"G-LG-02","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₃(x + 2) = 2.","answer":7,"explanation":"Из определения логарифма x + 2 = 3² = 9, поэтому x = 7. При этом x + 2 > 0, как требует область определения."},{"id":"G-LG-03","topic":"логарифмы","level":"сложная","text":"Найдите сумму решений уравнения (log₂ x)² − 3·log₂ x + 2 = 0.","answer":6,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 2) = 0, откуда t = 1 или t = 2. Решения x = 2 и x = 4 положительны. Их сумма равна 6."},{"id":"G-TX-01","topic":"текстовые задачи","level":"простая","text":"Альбом стоил 300 рублей. Цену снизили на 20%. Сколько рублей стоит альбом?","answer":240,"explanation":"Скидка равна 300 · 0,20 = 60 рублей. Новая цена равна 300 − 60 = 240 рублей."},{"id":"G-TX-02","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста выехали одновременно навстречу друг другу. Между ними 90 км, их скорости 12 и 18 км/ч. Через сколько часов они встретятся?","answer":3,"explanation":"За один час они сближаются на 12 + 18 = 30 км. Время встречи равно 90 / 30 = 3 часа."},{"id":"G-TX-03","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 4 часа. Первый насос в одиночку наполняет его за 6 часов. За сколько часов наполнит бак второй насос?","answer":12,"explanation":"Вместе насосы наполняют 1/4 бака за час. Второй насос наполняет 1/4 − 1/6 = 1/12 бака за час. На весь бак потребуется 12 часов."},{"id":"G-TR-04","topic":"тригонометрия","level":"простая","text":"Найдите sin 90°.","answer":1,"explanation":"На единичной окружности точка с углом 90° имеет координаты (0; 1). Синус равен второй координате, поэтому ответ 1."},{"id":"G-TR-05","topic":"тригонометрия","level":"средняя","text":"Известно, что cos α = 0,5. Найдите sin² α.","answer":0.75,"explanation":"По тождеству sin² α + cos² α = 1 получаем sin² α = 1 − 0,5² = 1 − 0,25 = 0,75."},{"id":"G-TR-06","topic":"тригонометрия","level":"сложная","text":"Сколько решений уравнения sin(3x) = 0 на промежутке 0° ≤ x \u003c 360°?","answer":6,"explanation":"Обозначим t = 3x. Тогда 0° ≤ t \u003c 1080°. Синус равен нулю через каждые 180°. На этом промежутке подходят 0°, 180°, 360°, 540°, 720° и 900°. Каждому значению t соответствует одно x."},{"id":"G-LG-04","topic":"логарифмы","level":"простая","text":"Вычислите log₃ 81.","answer":4,"explanation":"Поскольку 3⁴ = 81, логарифм числа 81 по основанию 3 равен 4."},{"id":"G-LG-05","topic":"логарифмы","level":"средняя","text":"Решите уравнение log₄(x − 1) = 2.","answer":17,"explanation":"Из определения логарифма x − 1 = 4² = 16, поэтому x = 17. Аргумент логарифма положителен."},{"id":"G-LG-06","topic":"логарифмы","level":"сложная","text":"Найдите произведение решений уравнения (log₂ x)² − 4·log₂ x + 3 = 0.","answer":16,"explanation":"Пусть t = log₂ x. Тогда (t − 1)(t − 3) = 0, откуда t = 1 или t = 3. Значит, x = 2 или x = 8. Их произведение равно 16."},{"id":"G-TX-04","topic":"текстовые задачи","level":"простая","text":"Блокнот стоил 120 рублей. Цену повысили на 25%. Сколько рублей стоит блокнот после повышения?","answer":150,"explanation":"Повышение составляет 120 · 0,25 = 30 рублей. Новая цена равна 120 + 30 = 150 рублей."},{"id":"G-TX-05","topic":"текстовые задачи","level":"средняя","text":"Два велосипедиста одновременно выехали навстречу друг другу. Расстояние между ними 84 км, скорости 11 и 10 км/ч. Через сколько часов они встретятся?","answer":4,"explanation":"Скорость сближения равна 11 + 10 = 21 км/ч. Время встречи равно 84 / 21 = 4 часа."},{"id":"G-TX-06","topic":"текстовые задачи","level":"сложная","text":"Два насоса вместе наполняют бак за 3 часа. Первый насос в одиночку наполняет его за 5 часов. За сколько часов наполнит бак второй насос?","answer":7.5,"explanation":"Вместе насосы наполняют 1/3 бака за час. Второй насос наполняет 1/3 − 1/5 = 2/15 бака за час. На весь бак ему потребуется 15/2 = 7,5 часа."}]</script>
+<script id="supabase-config" type="application/json">{"url": "https://cphfaofvvothakoctjrg.supabase.co", "publishableKey": "sb_publishable_I2zi6XJ6guGY26nNMPThQw_pR-hvPhL"}</script>
+<script id="fixture" type="application/json">null</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const remote = document.body.dataset.online === 'true';
+const cloudConfig = remote ? {} : JSON.parse($('supabase-config').textContent || '{}');
+const cloud = Boolean(cloudConfig.url || cloudConfig.publishableKey);
+const fixture = remote || cloud ? null : JSON.parse($('fixture').textContent);
+const guestTasks = JSON.parse($('guest-fixture').textContent);
+let cloudClient = null, accountId = '', accountVersion = 0, canViewMetrics = false, guestMode = false;
+const topics = [
+  ['тригонометрия', 'Тригонометрия', 'синусы, косинусы, углы', '#3b55c9'],
+  ['логарифмы', 'Логарифмы', 'свойства и уравнения', '#0b5f63'],
+  ['текстовые задачи', 'Текстовые задачи', 'движение, работа, проценты', '#9e4708'],
+];
+const levels = ['простая', 'средняя', 'сложная'];
+const types = {issue:'выдана задача', answer:'отправлен ответ', invalid:'ошибка ввода', fail:'сбой сохранения'};
+const prefix = 'math-trainer-v1/';
+const eventPrefix = prefix + 'event/';
+const pendingPrefix = prefix + 'diagnostic/';
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function uid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return [...crypto.getRandomValues(new Uint8Array(16))].map(byte => byte.toString(16).padStart(2,'0')).join('');
+}
+function numeric(raw) {
+  const clean = raw.trim().replace(/^−/, '-');
+  if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(clean)) return null;
+  const value = Number(clean.replace(',', '.'));
+  return Number.isFinite(value) ? value : null;
+}
+function event(id, session, task, type, raw = '', verdict = '') {
+  return [id,new Date().toISOString(),task.id,task.topic,raw,verdict,type,session];
+}
+function localWrite(row) {
+  const key = eventPrefix + row[0];
+  const existing = localStorage.getItem(key);
+  if (existing) return JSON.parse(existing);
+  localStorage.setItem(key, JSON.stringify(row));
+  return row;
+}
+function chooseTask(tasks,{topic,level,previous}) {
+  const candidates = tasks.filter(task => task.topic === topic && task.level === level);
+  return candidates.find(task => task.id !== previous) || candidates[0];
+}
+const guest = {
+  issue(payload) {
+    const task = chooseTask(guestTasks,payload);
+    if (!task) throw Error('Нет задачи для выбранной темы');
+    return {id:task.id,topic:task.topic,level:task.level,text:task.text};
+  },
+  grade({task,raw}) {
+    const value = numeric(raw);
+    if (value === null) return {valid:false};
+    const source = guestTasks.find(item => item.id === task.id);
+    return {valid:true,correct:value === source.answer,explanation:source.explanation};
+  },
+};
+const demo = {
+  issue(payload) {
+    const {id,session} = payload;
+    const saved = localStorage.getItem(eventPrefix + id + ':issue');
+    const task = saved ? fixture.tasks.find(item => item.id === JSON.parse(saved)[2]) :
+      chooseTask(fixture.tasks,payload);
+    if (!task) throw Error('Нет задач для этого уровня');
+    localWrite(event(id + ':issue', session, task, types.issue));
+    return {id:task.id,topic:task.topic,level:task.level,text:task.text,ticket:{id, session, task:task.id}};
+  },
+  grade({task, raw, requestId}) {
+    const source = fixture.tasks.find(item => item.id === task.ticket.task);
+    const value = numeric(raw);
+    if (value === null) {
+      localWrite(event(requestId,task.ticket.session,source,types.invalid,raw));
+      return {valid:false};
+    }
+    const correct = value === source.answer;
+    return {valid:true,correct,explanation:source.explanation,proof:{raw,correct}};
+  },
+  save({task, result}) {
+    if ($('fail-once').checked) {
+      $('fail-once').checked = false;
+      throw Error('Имитация сбоя записи');
+    }
+    const row = localWrite(event(task.ticket.id + ':answer',task.ticket.session,task,types.answer,
+      result.proof.raw,result.proof.correct ? 'верно' : 'неверно'));
+    return {id:row[0],raw:row[4],correct:row[5] === 'верно'};
+  },
+  diagnose({task, result}) {
+    localWrite(event(task.ticket.id + ':failure',task.ticket.session,task,types.fail,
+      result.proof.raw,result.proof.correct ? 'верно' : 'неверно'));
+  },
+};
+async function rpc(name, payload) {
+  const {data,error} = await cloudClient.rpc(name,payload).abortSignal(AbortSignal.timeout(20000));
+  if (error) throw Object.assign(Error(error.message),{code:error.code});
+  return data;
+}
+const cloudApi = {
+  issue({id,session,topic,level,previous}) {
+    return rpc('trainer_issue',{p_id:id,p_session:session,p_topic:topic,p_level:level,p_previous:previous || null});
+  },
+  async grade({task,raw,requestId}) {
+    const checked = await rpc('trainer_response',{p_id:task.ticket.id,p_raw:raw,p_action:'grade',p_request:requestId});
+    return {...checked,raw};
+  },
+  save({task,result}) {
+    return rpc('trainer_response',{p_id:task.ticket.id,p_raw:result.raw,p_action:'save',p_request:null});
+  },
+  diagnose({task,result}) {
+    return rpc('trainer_response',{p_id:task.ticket.id,p_raw:result.raw,p_action:'failure',p_request:null});
+  },
+  metrics() { return rpc('trainer_metrics',{}); },
+};
+function call(method,payload) {
+  if (method === 'metrics' && !mayRequestMetrics()) return Promise.reject(Error('Нет доступа к метрикам'));
+  if (guestMode) return Promise.resolve().then(() => guest[method](payload));
+  if (cloud) {
+    if (!accountId) return Promise.reject(Error('Войдите в тренажёр'));
+    return cloudApi[method](payload);
+  }
+  if (!remote) return Promise.resolve().then(() => demo[method](payload));
+  return new Promise((resolve,reject) => {
+    const timer = setTimeout(() => reject(Error('Google Sheets не ответили вовремя')), 20000);
+    google.script.run.withSuccessHandler(value => { clearTimeout(timer); resolve(value); })
+      .withFailureHandler(error => { clearTimeout(timer); reject(error); })[method](payload);
+  });
+}
+let topic = '', level = '', session = '', lastActivity = 0, selectionId = '', selectionSession = '', dashboardKey = '', metricRequest = 0;
+let task = null, result = null, raw = '', busy = false, previous = '';
+function sessionId() {
+  const now = Date.now();
+  if (!session || now - lastActivity >= 30 * 60 * 1000) session = uid();
+  lastActivity = now;
+  return session;
+}
+function renderSelection() {
+  for (const button of $('topics').children) {
+    const active = button.dataset.value === topic;
+    button.setAttribute('aria-pressed',active);
+    button.querySelector('.dot').textContent = active ? '✓' : '';
+  }
+  for (const button of $('levels').children) button.setAttribute('aria-pressed',button.dataset.value === level);
+  $('level-group').disabled = !topic || busy;
+  $('start').disabled = !topic || !level || busy;
+  $('helper').textContent = !topic ? 'Выбери тему, чтобы продолжить' : !level ? 'Выбери уровень' : 'Готов? Нажимай «Начать»';
+}
+function step(id) {
+  for (const name of ['choose','exercise','result']) $(name).hidden = name !== id;
+  $('stripe').hidden = id === 'choose';
+}
+function reset() {
+  topic = ''; level = ''; selectionId = ''; task = null; result = null; raw = '';
+  $('issue-error').textContent = '';
+  renderSelection();
+  step('choose');
+  $('topics').firstElementChild.focus();
+}
+for (const [value,title,description,color] of topics) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'topic'; button.dataset.value = value;
+  button.style.setProperty('--topic',color);
+  const heading = document.createElement('strong'); heading.textContent = title;
+  const detail = document.createElement('small'); detail.textContent = description;
+  const indicator = document.createElement('span'); indicator.className = 'dot'; indicator.setAttribute('aria-hidden','true');
+  button.append(heading,detail,indicator);
+  button.onclick = () => {
+    if (busy) return;
+    if (topic !== value) selectionId = '';
+    topic = value; $('issue-error').textContent = ''; renderSelection();
+  };
+  $('topics').append(button);
+}
+for (const value of levels) {
+  const button = document.createElement('button');
+  button.type = 'button'; button.dataset.value = value; button.textContent = value[0].toUpperCase()+value.slice(1);
+  button.onclick = () => {
+    if (level !== value) selectionId = '';
+    level = value; $('issue-error').textContent = ''; renderSelection();
+  };
+  $('levels').append(button);
+}
+renderSelection();
+function buttonBusy(id,active,label) {
+  const button = $(id);
+  button.disabled = active; button.setAttribute('aria-busy',active);
+  const spinner = document.createElement('span');
+  spinner.className = 'spinner'; spinner.setAttribute('aria-hidden','true');
+  button.replaceChildren(...(active ? [spinner,label] : [label]));
+}
+function context(name) {
+  const style = topics.find(row => row[0] === task.topic);
+  $('training').style.setProperty('--topic',style[3]);
+  $(name+'-tag').textContent = style[1]+' · '+task.level;
+  $(name+'-text').textContent = task.text;
+}
+function openTask(issued) {
+  task = issued;
+  topic = task.topic; level = task.level; previous = task.id;
+  selectionId = '';
+  result = null; raw = '';
+  context('exercise'); $('answer').value = ''; inputError('');
+  step('exercise'); $('answer').focus();
+}
+function disableResultActions(disabled) {
+  for (const id of ['next-task','retry','result-back']) $(id).disabled = disabled;
+}
+async function loadTask(fromResult) {
+  if (busy || !topic || !level) return;
+  const revision = accountVersion;
+  const control = fromResult ? 'next-task' : 'start';
+  const label = fromResult ? 'Следующая задача' : 'Начать';
+  const error = $(fromResult ? 'next-error' : 'issue-error');
+  busy = true;
+  renderSelection();
+  if (fromResult) disableResultActions(true);
+  buttonBusy(control,true,'Загружаем задачу…');
+  error.textContent = '';
+  try {
+    if (!selectionId) {
+      selectionId = uid();
+      selectionSession = sessionId();
+    }
+    const issued = await call('issue',{id:selectionId,session:selectionSession,topic,level,previous});
+    if (revision !== accountVersion) return;
+    openTask(issued);
+  } catch {
+    if (revision === accountVersion) error.textContent = 'Не удалось загрузить задачу. Попробуйте ещё раз.';
+  } finally {
+    if (revision === accountVersion) {
+      busy = false;
+      if (fromResult) disableResultActions(false);
+      buttonBusy(control,false,label);
+      renderSelection();
+    }
+  }
+}
+$('start').onclick = () => loadTask(false);
+$('next-task').onclick = () => loadTask(true);
+function inputError(message, invalid = false) {
+  $('answer-error').textContent = message;
+  $('answer').setAttribute('aria-invalid',invalid);
+}
+$('answer').oninput = () => inputError('');
+$('exercise-back').onclick = reset;
+$('result-back').onclick = reset;
+$('answer-form').onsubmit = async input => {
+  input.preventDefault();
+  if (busy) return;
+  const revision = accountVersion;
+  busy = true;
+  lastActivity = Date.now();
+  raw = $('answer').value;
+  const invalid = numeric(raw) === null;
+  buttonBusy('check',true,'Проверяем…');
+  $('exercise-back').disabled = true;
+  $('answer').readOnly = true;
+  if (invalid) inputError('⚠ Введите число',true);
+  else inputError('');
+  try {
+    const [graded] = await Promise.all([call('grade',{task,raw,requestId:uid()}),wait(150)]);
+    if (revision !== accountVersion) return;
+    if (!graded.valid) { inputError('⚠ Введите число',true); $('answer').focus(); return; }
+    result = graded;
+    context('result'); paintVerdict(result.correct);
+    $('given').textContent = raw;
+    $('explanation').textContent = result.explanation;
+    $('next-error').textContent = '';
+    step('result'); $('result-title').focus();
+    if (guestMode) {
+      $('retry').hidden = true;
+      $('next-task').className = 'primary';
+      status('Гостевая попытка не сохраняется.');
+    } else await saveResult();
+  } catch {
+    if (revision !== accountVersion) return;
+    if (invalid) { inputError('⚠ Введите число',true); $('answer').focus(); }
+    else inputError('Не удалось проверить ответ. Проверьте соединение и попробуйте ещё раз.');
+  } finally {
+    if (revision === accountVersion) {
+      busy = false; $('answer').readOnly = false;
+      $('exercise-back').disabled = false; buttonBusy('check',false,'Проверить');
+    }
+  }
+};
+function paintVerdict(correct) {
+  const tone = correct ? 'ok' : 'err';
+  $('reaction').className = 'bubble ' + tone;
+  $('reaction').textContent = correct ? 'Верно!' : 'Неверно.';
+  $('verdict').className = 'verdict ' + tone;
+  $('verdict').textContent = correct ? 'Верно! ✓' : 'Неверно.';
+}
+function status(text, note = '') {
+  const headline = document.createElement('p'); headline.textContent = text;
+  if (!note) headline.className = 'status';
+  $('save-status').replaceChildren(headline);
+  if (note) {
+    const detail = document.createElement('p'); detail.className = 'sm'; detail.textContent = note;
+    $('save-status').append(detail);
+  }
+}
+async function saveResult() {
+  const revision = accountVersion;
+  status('Сохраняем прогресс…');
+  $('retry').hidden = true;
+  disableResultActions(true);
+  $('next-task').className = 'primary';
+  const payload = {task,result};
+  try {
+    const receipt = await call('save',payload);
+    if (revision !== accountVersion) return;
+    $('given').textContent = receipt.raw; paintVerdict(receipt.correct);
+    status('✓ Прогресс сохранён');
+  } catch {
+    if (revision !== accountVersion) return;
+    status('Не удалось сохранить. Попробуйте ещё раз', 'Ответ проверен, но запись пока не подтверждена.');
+    $('retry').hidden = false; $('next-task').className = 'secondary';
+    let key;
+    try {
+      key = pendingPrefix + (typeof task.ticket === 'string' ? task.ticket.split('.')[1] : task.ticket.id);
+      if (cloud) cloudDiagnostics.set(key,payload);
+      else localStorage.setItem(key, JSON.stringify(payload));
+    } catch { /* Continue with a direct diagnostic write if browser storage is unavailable. */ }
+    void sendDiagnostic(payload,key);
+  } finally { if (revision === accountVersion) disableResultActions(false); }
+}
+const cloudDiagnostics = new Map();
+async function sendDiagnostic(payload,key) {
+  try {
+    await call('diagnose',payload);
+    if (key && cloud) cloudDiagnostics.delete(key);
+    else if (key) localStorage.removeItem(key);
+  } catch { /* Retry retained diagnostics when the browser reconnects. */ }
+}
+function flushDiagnostics() {
+  if (cloud) {
+    if (accountId && !guestMode) for (const [key,payload] of cloudDiagnostics) void sendDiagnostic(payload,key);
+    return;
+  }
+  if (guestMode || (!remote && location.hash !== '#demo')) return;
+  try {
+    for (const key of Object.keys(localStorage).filter(item => item.startsWith(pendingPrefix))) {
+      void sendDiagnostic(JSON.parse(localStorage.getItem(key)),key);
+    }
+  } catch { /* Browser storage is optional for online diagnostics. */ }
+}
+$('retry').onclick = async () => {
+  if (busy) return;
+  const revision = accountVersion;
+  busy = true;
+  try { await saveResult(); } finally { if (revision === accountVersion) busy = false; }
+};
+window.addEventListener('online',flushDiagnostics);
+flushDiagnostics();
+$('demo-tools').hidden = remote || cloud;
+$('access').hidden = !remote;
+function mayReadMetrics() {
+  return !guestMode && canViewMetrics && (cloud ? Boolean(accountId) : remote && Boolean(dashboardKey));
+}
+function mayRequestMetrics() {
+  return mayReadMetrics() || (!guestMode && remote && document.body.dataset.view === 'metrics' && Boolean(dashboardKey));
+}
+function navigate() {
+  const page = location.hash.slice(1) || document.body.dataset.view || (accountId ? 'practice' : 'home');
+  if (guestMode && (page === 'home' || page === 'login')) setGuestMode(false);
+  const signedIn = cloud && Boolean(accountId) && !guestMode;
+  const needsSignIn = cloud && !signedIn && !guestMode;
+  const localDemo = !remote && !cloud && !guestMode && page === 'demo';
+  const showHome = page === 'home' || (needsSignIn && page === 'practice') ||
+    (!remote && !cloud && !guestMode && !localDemo && page !== 'login');
+  const showAccount = !guestMode && !signedIn && (page === 'login' || (needsSignIn && !showHome));
+  const showHistory = page === 'history' && signedIn;
+  const remoteMetricsEntry = remote && document.body.dataset.view === 'metrics' && !guestMode;
+  const showMetrics = page === 'metrics' && (mayReadMetrics() || remoteMetricsEntry);
+  $('home').hidden = !showHome;
+  $('account').hidden = !showAccount;
+  if (showAccount && !cloud) $('account-status').textContent = 'Для входа открой настроенную сборку dist/index.html.';
+  $('training').hidden = showHome || showAccount || showHistory || showMetrics;
+  $('metrics').hidden = !showMetrics;
+  $('history-page').hidden = !showHistory;
+  $('history-link').hidden = !signedIn || showHome;
+  $('practice-link').hidden = !signedIn || showHome;
+  $('nav').hidden = !mayReadMetrics() || showHome;
+  $('logout').hidden = !signedIn || showHome;
+  $('guest-login').hidden = !guestMode;
+  $('guest-home').hidden = !guestMode;
+  $('demo-tools').hidden = !localDemo;
+  $('mode').textContent = guestMode ? 'Гостевой режим · без истории' : localDemo ?
+    'Локальная демоверсия. Попытки сохраняются в этом браузере.' : remote && !showHome ? 'Google Sheets' : '';
+  $('nav').textContent = remote && showMetrics ? 'Тренажёр' : 'Метрики';
+  $('practice-link').setAttribute('aria-current',$('training').hidden ? 'false' : 'page');
+  $('history-link').setAttribute('aria-current',showHistory ? 'page' : 'false');
+  $('nav').setAttribute('aria-current',showMetrics ? 'page' : 'false');
+  if (showHistory) {
+    $('history-title').focus();
+    void loadHistory(true);
+  }
+  if (showMetrics) {
+    $('metrics-title').focus();
+    if (mayRequestMetrics()) void loadMetrics();
+  }
+}
+$('nav').onclick = () => {
+  if (mayReadMetrics()) location.hash = remote && !$('metrics').hidden ? 'practice' : 'metrics';
+};
+$('practice-link').onclick = () => { location.hash = 'practice'; };
+$('history-link').onclick = () => { location.hash = 'history'; };
+function openEntry(page) {
+  if (authBusy) return;
+  setGuestMode(false);
+  location.hash = page;
+  navigate();
+  if (page === 'home') $('home-title').focus();
+  else if (!$('account').hidden) $('email').focus();
+  else loadAccountRole();
+}
+function startGuest() {
+  if (authBusy) return;
+  setGuestMode(true);
+  location.hash = 'practice';
+  navigate();
+  $('topics').firstElementChild.focus();
+}
+$('guest-start').onclick = startGuest;
+$('home-guest').onclick = startGuest;
+$('guest-login').onclick = () => openEntry('login');
+$('home-login').onclick = () => openEntry('login');
+$('guest-home').onclick = () => openEntry('home');
+$('account-home').onclick = () => openEntry('home');
+window.addEventListener('hashchange',navigate);
+$('access').onsubmit = input => {
+  input.preventDefault();
+  if (!remote || guestMode || $('metrics').hidden) return;
+  dashboardKey = $('key').value; $('key').value = '';
+  void loadMetrics();
+};
+$('refresh').onclick = () => { void loadMetrics(); };
+async function loadMetrics() {
+  if (!mayRequestMetrics() || $('metrics').hidden) return;
+  const request = ++metricRequest;
+  $('metrics-info').textContent = 'Загружаем данные…';
+  $('refresh').disabled = true;
+  try {
+    const data = await call('metrics',{key:dashboardKey});
+    if (request !== metricRequest || !mayRequestMetrics() || $('metrics').hidden) return;
+    if (!data || data.denied) {
+      dashboardKey = '';
+      canViewMetrics = false;
+      clearMetrics();
+      $('metric-controls').hidden = true;
+      $('metrics-source').textContent = '';
+      $('metrics-info').textContent = 'Нет доступа. Проверьте код доступа.';
+      $('nav').hidden = true;
+      return;
+    }
+    if (remote) canViewMetrics = true;
+    renderMetrics(data);
+  } catch {
+    if (request === metricRequest) $('metrics-info').textContent = 'Не удалось обновить метрики. Попробуйте ещё раз.';
+  } finally { if (request === metricRequest) $('refresh').disabled = false; }
+}
+const metricPercent = new Intl.NumberFormat('ru',{style:'percent',maximumFractionDigits:1});
+function calculateEventMetrics(rows) {
+  const seen = new Map(), events = [];
+  let duplicateConflicts = 0;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 7) continue;
+    const id = String(row[0] ?? '').trim();
+    if (!id || /^TEST-/i.test(id)) continue;
+    if (seen.has(id)) {
+      if (JSON.stringify(seen.get(id)) !== JSON.stringify(row)) duplicateConflicts++;
+      continue;
+    }
+    seen.set(id,row);
+    events.push(row);
+  }
+  const byTopic = new Map(), byDay = new Map(), issuedSessions = new Set(), lossSessions = new Set();
+  let issueWithoutSession = 0, lossWithoutSession = 0, invalidDates = 0, unclassifiedAnswers = 0;
+  for (const row of events) {
+    const type = row[6], session = String(row[7] ?? '').trim();
+    if (type === types.issue) {
+      if (session) issuedSessions.add(session);
+      else issueWithoutSession++;
+    }
+    if (type === types.invalid || type === types.fail) {
+      if (session) lossSessions.add(session);
+      else lossWithoutSession++;
+    }
+    if (type !== types.answer) continue;
+    const timestamp = String(row[1] ?? '');
+    const date = utcMillis(timestamp) !== null ?
+      timestamp.slice(0,10) : '';
+    if (date) byDay.set(date,(byDay.get(date) || 0) + 1);
+    else invalidDates++;
+    if (row[5] !== 'верно' && row[5] !== 'неверно') { unclassifiedAnswers++; continue; }
+    const topic = String(row[3] ?? '').trim() || 'Без темы';
+    const stat = byTopic.get(topic) || {topic,answers:0,correct:0};
+    stat.answers++;
+    if (row[5] === 'верно') stat.correct++;
+    byTopic.set(topic,stat);
+  }
+  const affected = [...issuedSessions].filter(id => lossSessions.has(id)).length;
+  return {events,topics:[...byTopic.values()].sort((a,b) => b.answers-a.answers || a.topic.localeCompare(b.topic,'ru')),
+    days:[...byDay].sort((a,b) => b[0].localeCompare(a[0])),issuedSessions:issuedSessions.size,
+    affected,issueWithoutSession,lossWithoutSession,invalidDates,unclassifiedAnswers,duplicateConflicts};
+}
+function utcMillis(value) {
+  const text = String(value ?? '');
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?Z$/.exec(text);
+  if (!parts) return null;
+  const millis = Date.parse(text);
+  if (Number.isNaN(millis)) return null;
+  const date = new Date(millis);
+  return date.getUTCFullYear() === Number(parts[1]) && date.getUTCMonth() + 1 === Number(parts[2]) &&
+    date.getUTCDate() === Number(parts[3]) && date.getUTCHours() === Number(parts[4]) &&
+    date.getUTCMinutes() === Number(parts[5]) && date.getUTCSeconds() === Number(parts[6]) ? millis : null;
+}
+function calculateCorrectDurations(events) {
+  const timed = [];
+  let invalidDates = 0, unmatched = 0, ambiguous = 0;
+  for (const row of events) {
+    if (row[6] !== types.issue && !(row[6] === types.answer && row[5] === 'верно')) continue;
+    const time = utcMillis(row[1]);
+    if (time === null) { invalidDates++; continue; }
+    timed.push({row,time});
+  }
+  timed.sort((a,b) => a.time-b.time ||
+    (a.row[6] === types.issue ? -1 : 1) - (b.row[6] === types.issue ? -1 : 1));
+  const byIssueId = new Map(), openByPair = new Map(), records = [];
+  for (const {row,time} of timed) {
+    const id = String(row[0]), taskId = String(row[2] ?? '').trim();
+    const session = String(row[7] ?? '').trim();
+    const pair = session && taskId ? `${session}\u0000${taskId}` : '';
+    if (row[6] === types.issue) {
+      const issue = {id,taskId,session,topic:String(row[3] ?? '').trim(),time,closed:false};
+      byIssueId.set(id,issue);
+      if (pair) {
+        const open = openByPair.get(pair) || [];
+        open.push(issue); openByPair.set(pair,open);
+      }
+      continue;
+    }
+    let issue = null;
+    if (id.endsWith(':answer')) {
+      issue = byIssueId.get(id.slice(0,-7) + ':issue') || null;
+    } else if (pair) {
+      const open = (openByPair.get(pair) || []).filter(item => !item.closed && item.time <= time);
+      if (open.length === 1) issue = open[0];
+      else if (open.length > 1) ambiguous++;
+    }
+    if (!issue || issue.closed || issue.time > time || issue.taskId !== taskId ||
+        (issue.session && session && issue.session !== session)) { unmatched++; continue; }
+    issue.closed = true;
+    records.push({issueId:issue.id,taskId,topic:issue.topic || String(row[3] ?? '').trim(),
+      correctAt:String(row[1]),seconds:(time-issue.time)/1000});
+  }
+  return {records,invalidDates,unmatched,ambiguous};
+}
+const metricNumber = new Intl.NumberFormat('ru',{maximumFractionDigits:1});
+function metricUnit(value,one,few,many) {
+  if (!Number.isInteger(value)) return few;
+  const lastTwo = Math.abs(value) % 100, last = lastTwo % 10;
+  return lastTwo >= 11 && lastTwo <= 14 ? many : last === 1 ? one :
+    last >= 2 && last <= 4 ? few : many;
+}
+function formatDuration(seconds) {
+  if (seconds >= 3600) return 'более 60 минут';
+  if (seconds < 60) {
+    const value = Math.floor(seconds * 10) / 10;
+    return `${metricNumber.format(value)} ${metricUnit(value,'секунда','секунды','секунд')}`;
+  }
+  const value = Math.floor(seconds / 6) / 10;
+  return `${metricNumber.format(value)} ${metricUnit(value,'минута','минуты','минут')}`;
+}
+let currentDurationData = null;
+function renderDurationMetric() {
+  if (!currentDurationData) return;
+  const topic = $('duration-topic').value;
+  const recent = $('duration-window').value === 'last5';
+  const matching = currentDurationData.records.filter(row => !topic || row.topic === topic)
+    .sort((a,b) => utcMillis(b.correctAt)-utcMillis(a.correctAt) || String(b.issueId).localeCompare(String(a.issueId)));
+  const selected = recent ? matching.slice(0,5) : matching;
+  if (!selected.length) {
+    metricEmpty($('duration-metrics'),`Нет правильно решённых задач с достоверной парой «выдача — ответ» для выбранных фильтров. ${currentDurationData.scope}`);
+    return;
+  }
+  const average = selected.reduce((sum,row) => sum + Number(row.seconds),0) / selected.length;
+  const card = document.createElement('div'); card.className = 'metric-note';
+  const value = document.createElement('strong'); value.className = 'metric-time-value'; value.textContent = formatDuration(average);
+  const details = document.createElement('span'); details.className = 'sm';
+  details.textContent = `Среднее по ${selected.length} ${metricUnit(selected.length,'задаче','задачам','задачам')}. ${currentDurationData.scope}`;
+  card.append(value,details); $('duration-metrics').replaceChildren(card);
+}
+function loadDurationMetric(data,events,rawRows) {
+  const calculated = calculateCorrectDurations(events);
+  const serverRows = Array.isArray(data.correctDurations) ? data.correctDurations : null;
+  const serverByIssue = new Map();
+  let rejectedServerRows = 0;
+  if (serverRows) for (const row of serverRows) {
+    const issueId = String(row?.issueId ?? '').trim();
+    const seconds = row?.seconds;
+    if (!issueId || /^TEST-/i.test(issueId) || seconds === '' || seconds === null ||
+        !Number.isFinite(Number(seconds)) || Number(seconds) < 0 || utcMillis(row.correctAt) === null) {
+      rejectedServerRows++; continue;
+    }
+    const record = {issueId,taskId:row.taskId,topic:String(row.topic ?? '').trim(),
+      correctAt:row.correctAt,seconds:Number(seconds)};
+    const previous = serverByIssue.get(issueId);
+    if (!previous || utcMillis(record.correctAt) < utcMillis(previous.correctAt)) serverByIssue.set(issueId,record);
+  }
+  const records = serverRows ? [...serverByIssue.values()] : calculated.records;
+  const total = wholeCount(data.total);
+  const complete = total !== null && total <= rawRows.length;
+  let scope = serverRows ? 'По полному журналу (расчёт сервера).' : complete ?
+    'По полному полученному журналу.' :
+    `Только по ${rawRows.length} последним событиям; выдачи за пределами выборки могут отсутствовать.`;
+  if (!serverRows && (calculated.unmatched || calculated.invalidDates)) {
+    scope += ` Не учтено правильных ответов без достоверной пары: ${calculated.unmatched}; событий с некорректным временем: ${calculated.invalidDates}.`;
+  }
+  if (serverRows && rejectedServerRows) scope += ` Отклонено некорректных записей сервера: ${rejectedServerRows}.`;
+  currentDurationData = {records,scope};
+  renderDurationMetric();
+}
+$('duration-window').onchange = renderDurationMetric;
+$('duration-topic').onchange = renderDurationMetric;
+function metricTable(target,headers,rows) {
+  const table = document.createElement('table'); table.className = 'metric-table';
+  const head = document.createElement('thead'), headRow = document.createElement('tr');
+  for (const label of headers) {
+    const th = document.createElement('th'); th.scope = 'col'; th.textContent = label; headRow.append(th);
+  }
+  head.append(headRow);
+  const body = document.createElement('tbody');
+  for (const values of rows) {
+    const tr = document.createElement('tr');
+    for (const value of values) {
+      const td = document.createElement('td'); td.textContent = value; tr.append(td);
+    }
+    body.append(tr);
+  }
+  const region = document.createElement('div'); region.className = 'table-region';
+  region.tabIndex = 0; region.setAttribute('role','region'); region.setAttribute('aria-label',headers.join(', '));
+  table.append(head,body); region.append(table); target.replaceChildren(region);
+}
+function metricEmpty(target,message) {
+  const note = document.createElement('p'); note.className = 'metric-empty'; note.textContent = message;
+  target.replaceChildren(note);
+}
+function wholeCount(value) {
+  if (value === null || value === undefined || value === '' || typeof value === 'boolean') return null;
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 0 ? number : null;
+}
+function validMetricBreakdown(breakdown) {
+  if (!breakdown || !Array.isArray(breakdown.byTopic) || !Array.isArray(breakdown.byDayUtc) || !breakdown.loss) return false;
+  const issued = wholeCount(breakdown.loss.issuedSessions), affected = wholeCount(breakdown.loss.affectedSessions);
+  if (issued === null || affected === null || affected > issued ||
+      (breakdown.loss.issueWithoutSession !== undefined && wholeCount(breakdown.loss.issueWithoutSession) === null)) return false;
+  if (!breakdown.byTopic.every(row => row && String(row.topic ?? '').trim() &&
+      wholeCount(row.answers) !== null && wholeCount(row.correct) !== null &&
+      wholeCount(row.correct) <= wholeCount(row.answers))) return false;
+  return breakdown.byDayUtc.every(row => row && /^\d{4}-\d{2}-\d{2}$/.test(String(row.day ?? '')) &&
+    utcMillis(`${row.day}T00:00:00Z`) !== null && wholeCount(row.answers) !== null);
+}
+function renderMetricDetails(data,rawRows) {
+  const metrics = calculateEventMetrics(rawRows);
+  const breakdown = data.metricBreakdown;
+  const serverSummary = validMetricBreakdown(breakdown);
+  const topics = serverSummary ? breakdown.byTopic : metrics.topics;
+  const days = serverSummary ? breakdown.byDayUtc.map(row => [row.day,row.answers]) : metrics.days;
+  const issuedSessions = serverSummary ? Number(breakdown.loss.issuedSessions) : metrics.issuedSessions;
+  const affected = serverSummary ? Number(breakdown.loss.affectedSessions) : metrics.affected;
+  const issueWithoutSession = serverSummary ? Number(breakdown.loss.issueWithoutSession || 0) : metrics.issueWithoutSession;
+  const total = wholeCount(data.total);
+  const complete = total !== null && total <= rawRows.length;
+  const scope = serverSummary ? 'По полному журналу: разбивка рассчитана сервером.' : complete ? 'По полному полученному журналу.' :
+    `По ${rawRows.length} последним событиям; для показателей за всё время нужна агрегация на сервере.`;
+  const notes = [scope,serverSummary ?
+    'Серверная разбивка должна исключать TEST- и дубли ID.' : 'Тестовые ID с префиксом TEST- и дубли ID исключены.'];
+  if (breakdown && !serverSummary) notes.push('Серверная разбивка некорректна; показан расчёт по полученным событиям.');
+  if (total !== null && total > rawRows.length) notes.push(`В исходных записях показаны ${rawRows.length} последних событий из ${total}.`);
+  if (issueWithoutSession) notes.push(`Выдач без session_id: ${issueWithoutSession}; доля потерь по ним недоступна.`);
+  if (metrics.lossWithoutSession) notes.push(`Ошибок и сбоев без session_id в полученной выборке: ${metrics.lossWithoutSession}; они не входят в долю потерь.`);
+  if (metrics.unclassifiedAnswers) notes.push(`Ответов без результата «верно/неверно» в полученной выборке: ${metrics.unclassifiedAnswers}; они не входят в точность по темам.`);
+  if (metrics.duplicateConflicts) notes.push(`Конфликтующих дублей ID в полученной выборке: ${metrics.duplicateConflicts}; оставлена первая запись.`);
+  if (!serverSummary && metrics.invalidDates) notes.push(`Ответов без корректной даты UTC: ${metrics.invalidDates}; они не вошли в разбивку по дням.`);
+  $('metrics-info').textContent = notes.join(' ');
+  $('metric-detail').hidden = false;
+  if (topics.length) {
+    metricTable($('topic-metrics'),['Тема','Верно / ответы','Доля верных'],topics.map(row =>
+      [row.topic,`${row.correct} / ${row.answers}`,Number(row.answers) > 0 ?
+        metricPercent.format(Number(row.correct)/Number(row.answers)) : 'Нет данных']));
+  } else metricEmpty($('topic-metrics'),'Сохранённых ответов пока нет.');
+  if (days.length) {
+    metricTable($('daily-metrics'),['День (UTC)','Сохранено ответов'],days.map(([day,count]) => [day,count]));
+  } else metricEmpty($('daily-metrics'),'Сохранённых ответов с корректной датой пока нет.');
+  if (issuedSessions) {
+    const note = document.createElement('p'); note.className = 'metric-note';
+    note.textContent = `${metricPercent.format(affected/issuedSessions)} · ${affected} из ${issuedSessions} сессий с выдачей задачи. Сбои, не записанные ни в один журнал, посчитать нельзя.`;
+    $('loss-metrics').replaceChildren(note);
+  } else metricEmpty($('loss-metrics'),'Нет сессий с session_id и выдачей задачи.');
+  return metrics;
+}
+function renderMetrics(data) {
+  const rawRows = Array.isArray(data.rows) ? data.rows : [];
+  $('nav').hidden = !mayReadMetrics();
+  if (remote) $('nav').textContent = 'Тренажёр';
+  $('metric-controls').hidden = false;
+  $('metrics-source').textContent = cloud ? 'Попытки · Supabase · сводка сервера за всё время' : 'Попытки · Google Sheets · сводка сервера за всё время';
+  const metrics = renderMetricDetails(data,rawRows);
+  loadDurationMetric(data,metrics.events,rawRows);
+  $('raw').hidden = metrics.events.length === 0;
+  const answers = wholeCount(data.answers), correct = wholeCount(data.correct);
+  const validAccuracy = answers !== null && correct !== null && correct <= answers;
+  const accuracy = validAccuracy && answers ? metricPercent.format(correct/answers) : 'Нет данных';
+  if (!validAccuracy) $('metrics-info').textContent += ' Общие счётчики ответов сервера некорректны или отсутствуют.';
+  const cards = [
+    ['Сессии',wholeCount(data.sessions) ?? 'Нет данных','Уникальные session_id среди выдач задач.'],
+    ['Выдано задач',wholeCount(data.issued) ?? 'Нет данных','Уникальные события «выдана задача».'],
+    ['Сохранено ответов',answers ?? 'Нет данных','Уникальные события «отправлен ответ».'],
+    ['Точность',accuracy,validAccuracy ? `Верные ответы / все сохранённые: ${correct} / ${answers}.` : 'Проверьте счётчики ответов на сервере.'],
+    ['Ошибки ввода',wholeCount(data.invalid) ?? 'Нет данных','Уникальные события «ошибка ввода».'],
+    ['Сбои сохранения',wholeCount(data.failures) ?? 'Нет данных','Уникальные зарегистрированные события «сбой сохранения».'],
+  ];
+  $('kpis').replaceChildren(...cards.map(([name,value,description]) => {
+    const card = document.createElement('div'); card.className = 'kpi';
+    const title = document.createElement('div'); title.textContent = name;
+    const amount = document.createElement('strong'); amount.textContent = value;
+    const formula = document.createElement('small'); formula.textContent = description;
+    card.append(title,amount,formula); return card;
+  }));
+  $('rows').replaceChildren(...metrics.events.map(row => {
+    const tr = document.createElement('tr');
+    for (const index of [1,0,2,6,4,5,7]) {
+      const td = document.createElement('td'); td.textContent = row[index] == null || row[index] === '' ? '—' : row[index]; tr.append(td);
+    }
+    return tr;
+  }));
+}
+let historyCursor = null, historyRequest = 0, historyTopic = '', repeatRequest = null;
+const historyGroups = new Map();
+const timeFormat = new Intl.DateTimeFormat('ru',{dateStyle:'short',timeStyle:'short'});
+const historyPercent = new Intl.NumberFormat('ru',{style:'percent',maximumFractionDigits:1});
+function element(tag,text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+for (const [value,title] of [['','Все темы'],...topics]) {
+  const button = element('button',title);
+  button.type = 'button'; button.className = 'secondary'; button.dataset.value = value;
+  button.onclick = () => {
+    if (historyTopic === value || busy) return;
+    historyTopic = value;
+    void loadHistory(true);
+  };
+  $('history-filters').append(button);
+}
+function clearHistory() {
+  historyCursor = null;
+  historyGroups.clear();
+  $('history-groups').replaceChildren();
+  $('history-groups').hidden = true;
+  $('history-more').hidden = true;
+  $('repeat-status').textContent = '';
+}
+function makeHistoryGroups() {
+  for (const [topic,title] of topics) {
+    const group = element('section'); group.className = 'history-group'; group.hidden = true;
+    const table = element('table'), head = element('thead'), header = element('tr'), body = element('tbody');
+    for (const label of ['Дата и время','Сложность','Задача','Мой ответ','Результат']) {
+      const col = element('th',label); col.setAttribute('scope','col'); header.append(col);
+    }
+    const region = element('div'); region.className = 'table-region'; region.tabIndex = 0;
+    region.setAttribute('role','region'); region.setAttribute('aria-label',title);
+    head.append(header); table.append(head,body); region.append(table);
+    group.append(element('h3',title),region);
+    historyGroups.set(topic,{group,body});
+    $('history-groups').append(group);
+  }
+}
+async function readHistory() {
+  const cursor = {p_before:historyCursor?.created_at ?? null,p_before_id:historyCursor?.id ?? null};
+  try {
+    const data = await rpc('trainer_history_panel',{...cursor,p_topic:historyTopic || null});
+    return {...data,enhanced:true};
+  } catch (error) {
+    if (historyTopic || !['PGRST202','42883'].includes(error.code)) throw error;
+    return {rows:await rpc('trainer_history',cursor),summary:null,enhanced:false};
+  }
+}
+function renderHistoryStats(summary) {
+  const visible = Array.isArray(summary);
+  $('history-stats').hidden = !visible;
+  if (!visible) {
+    $('history-kpis').replaceChildren(); $('history-insights').textContent = '';
+    return;
+  }
+  const combined = topics.map(([topic,title]) => {
+    const levelsSummary = levels.map(level => summary.find(row => row.topic === topic && row.level === level) ||
+      {level,attempts:0,correct:0});
+    const attempts = levelsSummary.reduce((total,row) => total + row.attempts,0);
+    const correct = levelsSummary.reduce((total,row) => total + row.correct,0);
+    return {title,attempts,correct,levelsSummary};
+  });
+  const statText = ({attempts,correct}) => attempts ?
+    historyPercent.format(correct/attempts) + ' · ' + correct + ' из ' + attempts : 'Нет ответов';
+  $('history-kpis').replaceChildren(...combined.map(row => {
+    const card = element('article'); card.className = 'history-card';
+    card.append(element('h3',row.title),element('strong',statText(row)));
+    if (row.attempts) {
+      const bar = element('progress'); bar.max = row.attempts; bar.value = row.correct;
+      bar.setAttribute('aria-label','Точность по теме «' + row.title + '»');
+      card.append(bar);
+    }
+    const list = element('ul');
+    for (const item of row.levelsSummary) list.append(element('li',item.level + ' · ' + statText(item)));
+    card.append(list);
+    return card;
+  }));
+  const comparable = combined.filter(row => row.attempts >= 5);
+  const accuracies = comparable.map(row => row.correct/row.attempts);
+  const best = Math.max(...accuracies), worst = Math.min(...accuracies);
+  if (comparable.length < 2) {
+    $('history-insights').textContent = 'Для сравнения нужно по 5 сохранённых ответов в двух темах.';
+  } else if (best === worst) {
+    $('history-insights').textContent = 'В темах с пятью и более ответами точность одинаковая.';
+  } else {
+    const names = accuracy => comparable.filter(row => row.correct/row.attempts === accuracy)
+      .map(row => '«' + row.title + '»').join(', ');
+    $('history-insights').textContent = 'Самая высокая точность в ' + names(best) +
+      ' (' + historyPercent.format(best) + '). Стоит повторить ' + names(worst) +
+      ' (' + historyPercent.format(worst) + ').';
+  }
+}
+function appendHistoryRow(entry,canRepeat) {
+  const section = historyGroups.get(entry.topic);
+  if (!section) return;
+  const tr = element('tr');
+  const taskCell = element('td');
+  if (canRepeat) {
+    const button = element('button',entry.task_id);
+    button.type = 'button'; button.className = 'link history-task';
+    button.setAttribute('aria-label','Решить задачу ' + entry.task_id + ' заново');
+    button.onclick = () => repeatTask(entry,button);
+    taskCell.append(button);
+  } else taskCell.textContent = entry.task_id;
+  const verdict = element('td',entry.correct ? 'Верно' : 'Неверно');
+  verdict.className = entry.correct ? 'history-ok' : 'history-error';
+  tr.append(element('td',timeFormat.format(new Date(entry.created_at))),element('td',entry.level || '—'),
+    taskCell,element('td',entry.raw_answer),verdict);
+  section.body.append(tr);
+  section.group.hidden = false;
+  $('history-groups').hidden = false;
+}
+async function loadHistory(replace) {
+  const request = ++historyRequest;
+  if (replace) { clearHistory(); makeHistoryGroups(); }
+  for (const button of $('history-filters').children) button.setAttribute('aria-pressed',button.dataset.value === historyTopic);
+  $('history-status').textContent = 'Загружаем историю…';
+  $('history-more').disabled = true;
+  try {
+    const {rows,summary,enhanced} = await readHistory();
+    if (request !== historyRequest) return;
+    if (replace) {
+      renderHistoryStats(summary);
+      $('history-filters').hidden = !enhanced;
+    }
+    const page = rows.slice(0,30);
+    for (const entry of page) appendHistoryRow(entry,enhanced);
+    if (page.length) historyCursor = page.at(-1);
+    $('history-more').hidden = rows.length < 31;
+    $('history-status').textContent = !enhanced ? 'Для статистики и повтора задач нужна миграция 003_history.sql.' :
+      $('history-groups').hidden ? 'Пока нет сохранённых ответов.' : '';
+  } catch {
+    if (request !== historyRequest) return;
+    $('history-status').textContent = 'История недоступна. Попробуй обновить раздел.';
+  } finally { if (request === historyRequest) $('history-more').disabled = false; }
+}
+async function repeatTask(entry,button) {
+  if (busy) return;
+  const revision = accountVersion;
+  const request = historyRequest;
+  if (repeatRequest?.attempt !== entry.id) repeatRequest = {attempt:entry.id,id:uid(),session:sessionId()};
+  const next = repeatRequest;
+  busy = true; button.disabled = true;
+  $('repeat-status').textContent = 'Открываем задачу…';
+  try {
+    const issued = await rpc('trainer_repeat',{p_attempt_id:entry.id,p_id:next.id,p_session:next.session});
+    if (revision !== accountVersion || request !== historyRequest || $('history-page').hidden) return;
+    repeatRequest = null;
+    location.hash = 'practice';
+    navigate();
+    openTask(issued);
+    $('repeat-status').textContent = '';
+  } catch {
+    if (revision === accountVersion && request === historyRequest) {
+      $('repeat-status').textContent = 'Задача не открылась. Попробуй ещё раз.';
+    }
+  } finally {
+    if (revision === accountVersion) {
+      busy = false; button.disabled = false;
+      renderSelection();
+    }
+  }
+}
+$('history-more').onclick = () => { void loadHistory(false); };
+function clearPractice() {
+  $('answer').value = ''; $('answer').readOnly = false;
+  $('given').textContent = ''; $('explanation').textContent = '';
+  $('exercise-back').disabled = false; disableResultActions(false);
+  busy = false; previous = ''; session = ''; lastActivity = 0;
+  buttonBusy('start',false,'Начать'); buttonBusy('check',false,'Проверить');
+  buttonBusy('next-task',false,'Следующая задача'); reset();
+}
+function clearMetrics() {
+  metricRequest++;
+  canViewMetrics = false; dashboardKey = '';
+  $('rows').replaceChildren(); $('kpis').replaceChildren();
+  for (const id of ['topic-metrics','daily-metrics','loss-metrics','duration-metrics']) $(id).replaceChildren();
+  currentDurationData = null;
+  $('duration-window').value = 'all'; $('duration-topic').value = '';
+  $('metric-detail').hidden = true;
+  $('raw').hidden = true; $('metric-controls').hidden = true;
+  $('metrics-info').textContent = ''; $('metrics-source').textContent = '';
+}
+function loadAccountRole() {
+  if (!accountId || guestMode) return;
+  const revision = accountVersion;
+  setTimeout(async () => {
+    if (revision !== accountVersion || guestMode) return;
+    try { 
+      const allowed = await rpc('trainer_is_admin',{});
+      if (revision !== accountVersion) return;
+      canViewMetrics = allowed === true;
+      $('nav').hidden = !mayReadMetrics() || !$('home').hidden;
+      if (canViewMetrics && location.hash === '#metrics') navigate();
+    } catch { /* Keep metrics locked when the role lookup fails. */ }
+  },0);
+}
+function showAccount(user) {
+  const id = user?.id || '';
+  if (accountId === id) return;
+  accountId = id;
+  canViewMetrics = false;
+  if (guestMode) return;
+  accountVersion++;
+  historyRequest++;
+  historyTopic = ''; repeatRequest = null;
+  clearHistory(); renderHistoryStats(null);
+  $('history-filters').hidden = true;
+  $('history-status').textContent = '';
+  clearMetrics();
+  cloudDiagnostics.clear();
+  clearPractice();
+  navigate();
+  loadAccountRole();
+}
+function setGuestMode(next) {
+  if (guestMode === next) return;
+  guestMode = next;
+  accountVersion++;
+  historyRequest++;
+  historyTopic = ''; repeatRequest = null;
+  clearHistory(); renderHistoryStats(null);
+  clearMetrics();
+  clearPractice();
+}
+let registering = false, authBusy = false, authLoading = false;
+function setAuthMode(createAccount) {
+  registering = createAccount;
+  $('account-title').textContent = registering ? 'Создать аккаунт' : 'Вход в тренажёр';
+  $('account-intro').textContent = registering ? 'Укажи свою почту и придумай пароль от 8 символов.' :
+    'Войди, чтобы сохранять попытки и открывать свою историю с любого устройства.';
+  $('password').value = '';
+  $('password').autocomplete = registering ? 'new-password' : 'current-password';
+  $('password').minLength = registering ? 8 : 0;
+  $('login-button').textContent = registering ? 'Зарегистрироваться' : 'Войти';
+  $('auth-mode').textContent = registering ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
+  if (cloudClient) $('account-status').textContent = '';
+}
+$('auth-mode').onclick = () => {
+  if (!authBusy) setAuthMode(!registering);
+};
+function loadScript(src) {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    let timer;
+    function finish(loaded) {
+      clearTimeout(timer);
+      if (loaded && typeof window.supabase?.createClient === 'function') resolve();
+      else { script.remove(); reject(Error('Не удалось загрузить Supabase SDK')); }
+    }
+    timer = setTimeout(() => finish(false),7000);
+    script.src = src;
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    document.head.append(script);
+  });
+}
+async function loadAuthSdk() {
+  if (typeof window.supabase?.createClient === 'function') return;
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); }
+  catch { await loadScript('https://unpkg.com/@supabase/supabase-js@2'); }
+}
+async function startCloud() {
+  if (authLoading || cloudClient) return;
+  authLoading = true;
+  $('login-form').hidden = false;
+  $('login-button').disabled = true;
+  $('auth-retry').hidden = true;
+  $('account-status').textContent = 'Подключаем вход…';
+  try {
+    const url = new URL(cloudConfig.url);
+    if (url.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(url.hostname) ||
+        url.username || url.password || url.port || url.search || url.hash || url.pathname !== '/' ||
+        !/^sb_publishable_[A-Za-z0-9_-]+$/.test(cloudConfig.publishableKey)) throw Error('Invalid public configuration');
+    await loadAuthSdk();
+    cloudClient = window.supabase.createClient(url.origin,cloudConfig.publishableKey,{auth:{detectSessionInUrl:false}});
+  } catch {
+    $('account-status').textContent = 'Не удалось подключить вход. Повтори попытку или начни без аккаунта.';
+    $('auth-retry').hidden = false;
+  } finally { authLoading = false; }
+  if (!cloudClient) return;
+  $('login-button').disabled = false;
+  $('account-status').textContent = '';
+  try {
+    let sessionObserved = false;
+    cloudClient.auth.onAuthStateChange((_event,session) => {
+      sessionObserved = true;
+      showAccount(session?.user);
+    });
+    const {data,error} = await cloudClient.auth.getSession();
+    if (error) throw error;
+    if (!sessionObserved && !authBusy) showAccount(data.session?.user);
+  } catch {
+    if (!accountId && !authBusy) $('account-status').textContent = 'Не удалось восстановить сессию. Попробуй войти снова.';
+  }
+}
+$('auth-retry').onclick = () => { void startCloud(); };
+const emailInput = $('email');
+function validateEmail(showEmpty) {
+  const value = emailInput.value.trim();
+  const [name,domain] = value.split('@');
+  let message = '';
+  if (!value && showEmpty) {
+    message = 'Введи адрес электронной почты.';
+  } else if (value && (emailInput.validity.typeMismatch || value.length > 254 || !domain?.includes('.') ||
+    name.length > 64 || name.startsWith('.') || name.endsWith('.') || name.includes('..'))) {
+    message = 'Введи адрес в формате name@example.com.';
+  }
+  emailInput.setAttribute('aria-invalid',Boolean(message));
+  if ($('email-error').textContent !== message) $('email-error').textContent = message;
+  return Boolean(value) && !message;
+}
+emailInput.onblur = () => validateEmail(false);
+emailInput.oninput = () => {
+  if (emailInput.getAttribute('aria-invalid') === 'true') validateEmail(true);
+};
+$('login-form').onsubmit = async input => {
+  input.preventDefault();
+  if (authBusy) return;
+  if (!validateEmail(true)) { emailInput.focus(); return; }
+  if (!cloudClient || !$('password').reportValidity()) return;
+  authBusy = true;
+  $('auth-mode').disabled = true;
+  $('guest-start').disabled = true;
+  buttonBusy('login-button',true,registering ? 'Создаём аккаунт…' : 'Входим…');
+  $('account-status').textContent = '';
+  const email = emailInput.value.trim();
+  const password = $('password').value;
+  $('password').value = '';
+  try {
+    const {data,error} = registering ? await cloudClient.auth.signUp({email,password}) :
+      await cloudClient.auth.signInWithPassword({email,password});
+    if (error) throw error;
+    if (registering) {
+      setAuthMode(false);
+      if (!data.session) {
+        $('account-status').textContent = 'Supabase не открыл сессию. Если у тебя уже есть аккаунт, попробуй войти. Иначе сообщи организатору.';
+        return;
+      }
+    }
+    showAccount(data.user);
+  } catch (error) {
+    let message = 'Войти не удалось. Проверь почту и пароль.';
+    if (error.code === 'email_not_confirmed') {
+      message = 'Supabase пометил эту почту как неподтверждённую. Сообщи организатору.';
+    } else if (registering) {
+      const messages = {
+        signup_disabled:'Регистрация пока закрыта. Обратись к организатору.',
+        email_provider_disabled:'Регистрация по почте пока отключена. Обратись к организатору.',
+        weak_password:'Придумай более надёжный пароль.',
+        over_email_send_rate_limit:'Supabase пытается отправить письмо. Для регистрации без письма организатору нужно выключить Confirm email.',
+        email_address_not_authorized:'Supabase отклонил отправку письма. Для регистрации без письма организатору нужно выключить Confirm email.',
+        user_already_exists:'Аккаунт с этой почтой уже есть. Перейди ко входу.',
+      };
+      message = messages[error.code] || 'Создать аккаунт не удалось. Проверь данные и попробуй ещё раз.';
+    }
+    $('account-status').textContent = message;
+  } finally {
+    authBusy = false;
+    $('auth-mode').disabled = false;
+    $('guest-start').disabled = false;
+    buttonBusy('login-button',false,registering ? 'Зарегистрироваться' : 'Войти');
+  }
+};
+$('logout').onclick = async () => {
+  $('logout').disabled = true;
+  try {
+    const {error} = await cloudClient.auth.signOut({scope:'local'});
+    if (error) throw error;
+    $('email').value = '';
+    showAccount(null);
+    openEntry('home');
+  } catch { $('mode').textContent = 'Не удалось выйти. Попробуйте ещё раз.'; }
+  finally { $('logout').disabled = false; }
+};
+navigate();
+if (cloud) void startCloud();
+</script>
+</body>
+</html>
